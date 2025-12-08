@@ -24,7 +24,7 @@ class LoginActivity : AppCompatActivity() {
 
     private lateinit var auth: FirebaseAuth
     private lateinit var googleSignInClient: GoogleSignInClient
-    private var isPasswordVisible = false // Track password visibility state
+    private var isPasswordVisible = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -42,25 +42,35 @@ class LoginActivity : AppCompatActivity() {
         // --- INITIALIZE VIEWS ---
         val emailEditText = findViewById<EditText>(R.id.etEmail)
         val passwordEditText = findViewById<EditText>(R.id.etPassword)
-        val passwordToggle = findViewById<ImageView>(R.id.ivPasswordToggle) // Eye Icon
+        val passwordToggle = findViewById<ImageView>(R.id.ivPasswordToggle)
         val loginButton = findViewById<Button>(R.id.btnLogin)
         val forgotPasswordText = findViewById<TextView>(R.id.tvForgotPassword)
         val googleButton = findViewById<LinearLayout>(R.id.btnGoogleSignIn)
+
+        // *** THIS IS THE NEW PART THAT WAS MISSING ***
+        // Make sure the ID (R.id.tvSignUpLink) matches the ID in your login_page.xml
+        val tvSignUpLink = findViewById<TextView>(R.id.tvSignUpLink)
+
+        tvSignUpLink.setOnClickListener {
+            // This opens the Sign Up page
+            val intent = Intent(this, SignUpActivity::class.java)
+            startActivity(intent)
+        }
+        // **********************************************
 
         // --- 1. HANDLE MANUAL PASSWORD TOGGLE ---
         passwordToggle.setOnClickListener {
             if (isPasswordVisible) {
                 // Hide Password
                 passwordEditText.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
-                passwordToggle.setImageResource(R.drawable.ic_eye) // Change to "Closed Eye" icon
+                passwordToggle.setImageResource(R.drawable.ic_eye)
                 isPasswordVisible = false
             } else {
                 // Show Password
                 passwordEditText.inputType = InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
-                passwordToggle.setImageResource(R.drawable.ic_eye) // Change to "Open Eye" icon
+                passwordToggle.setImageResource(R.drawable.ic_eye)
                 isPasswordVisible = true
             }
-            // Move cursor to the end of text
             passwordEditText.setSelection(passwordEditText.text.length)
         }
 
@@ -68,8 +78,6 @@ class LoginActivity : AppCompatActivity() {
         passwordEditText.setOnEditorActionListener { _, actionId, event ->
             if (actionId == EditorInfo.IME_ACTION_DONE ||
                 (event != null && event.keyCode == KeyEvent.KEYCODE_ENTER && event.action == KeyEvent.ACTION_DOWN)) {
-
-                // Programmatically click the login button
                 loginButton.performClick()
                 true
             } else {
@@ -87,17 +95,7 @@ class LoginActivity : AppCompatActivity() {
             } else if (email == "kumar" && password == "1") {
                 navigateToNextScreen()
             } else {
-                // Uncomment for real Firebase Auth:
-                /*
-                auth.signInWithEmailAndPassword(email, password)
-                    .addOnCompleteListener(this) { task ->
-                        if (task.isSuccessful) {
-                             navigateToNextScreen()
-                        } else {
-                             Toast.makeText(this, "Authentication Failed.", Toast.LENGTH_SHORT).show()
-                        }
-                    }
-                */
+                // Firebase logic here if needed
                 Toast.makeText(this, "Invalid credentials", Toast.LENGTH_SHORT).show()
             }
         }

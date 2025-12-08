@@ -2,6 +2,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.VIBRATE" />
 
@@ -34,50 +39,25 @@
         </activity>
 
         <activity
-            android:name=".GenderSelectActivity"
-            android:exported="true" />
-        <activity
-            android:name=".GoalSelectionActivity"
-            android:exported="true" />
-        <activity
-            android:name=".CurrentBodyActivity"
-            android:exported="true" />
-        <activity
-            android:name=".TargetBodyActivity"
-            android:exported="true" />
-
-        <activity
-            android:name=".FemaleFocusAreaActivity"
-            android:exported="true" />
-
-        <activity
-            android:name=".FocusAreaActivity"
-            android:exported="true" />
-        <activity
-            android:name=".MetricsInputActivity"
-            android:exported="true" />
-        <activity
-            android:name=".MotivationsActivity"
-            android:exported="true" />
-        <activity
-            android:name=".FitnessLevelActivity"
-            android:exported="true" />
-        <activity
-            android:name=".HomeActivity"
-            android:exported="false" />
-        <activity
-            android:name=".SocialActivity"
-            android:exported="false" />
-        <activity
-            android:name=".TrainingActivity"
-            android:exported="false" />
-        <activity
-            android:name=".ProfileActivity"
+            android:name=".SignUpActivity"
             android:exported="false" />
 
-        <activity
-            android:name=".NotificationActivity"
-            android:exported="false" />
+        <activity android:name=".GenderSelectActivity" android:exported="false" />
+        <activity android:name=".GoalSelectionActivity" android:exported="false" />
+        <activity android:name=".CurrentBodyActivity" android:exported="false" />
+        <activity android:name=".TargetBodyActivity" android:exported="false" />
+        <activity android:name=".FemaleFocusAreaActivity" android:exported="false" />
+        <activity android:name=".FocusAreaActivity" android:exported="false" />
+        <activity android:name=".MetricsInputActivity" android:exported="false" />
+        <activity android:name=".MotivationsActivity" android:exported="false" />
+        <activity android:name=".FitnessLevelActivity" android:exported="false" />
+        <activity android:name=".HomeActivity" android:exported="false" />
+        <activity android:name=".SocialActivity" android:exported="false" />
+        <activity android:name=".TrainingActivity" android:exported="false" />
+        <activity android:name=".ProfileActivity" android:exported="false" />
+        <activity android:name=".NotificationActivity" android:exported="false" />
+
+        <activity android:name=".StreaksActivity" android:exported="false" />
 
     </application>
 

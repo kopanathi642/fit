@@ -10,11 +10,12 @@ import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.card.MaterialCardView
 
-// --- EXPLICIT IMPORTS ADDED TO FIX "UNRESOLVED REFERENCE" ---
+// --- EXPLICIT IMPORTS ---
 import com.example.fitx.TrainingActivity
 import com.example.fitx.SocialActivity
 import com.example.fitx.ProfileActivity
 import com.example.fitx.NotificationActivity
+import com.example.fitx.StreaksActivity // Added this import
 
 class HomeActivity : AppCompatActivity() {
 
@@ -78,14 +79,16 @@ class HomeActivity : AppCompatActivity() {
     }
 
     private fun setupHeaderInteractions() {
-        // --- UPDATED: Open Notification Screen ---
+        // 1. Open Notification Screen
         findViewById<ImageView>(R.id.notification_button).setOnClickListener {
             val intent = Intent(this, NotificationActivity::class.java)
             startActivity(intent)
         }
 
+        // 2. Open Streak Screen (UPDATED)
         findViewById<ImageView>(R.id.streak_icon).setOnClickListener {
-            Toast.makeText(this, "You are on a 5-day streak! Keep it up!", Toast.LENGTH_SHORT).show()
+            val intent = Intent(this, StreaksActivity::class.java)
+            startActivity(intent)
         }
     }
 

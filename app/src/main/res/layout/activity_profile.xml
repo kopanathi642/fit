@@ -39,7 +39,7 @@
                     android:id="@+id/imgProfilePic"
                     android:layout_width="100dp"
                     android:layout_height="100dp"
-                    android:src="@drawable/male_character"
+                    android:src="@drawable/ic_profile_pic"
                     android:scaleType="centerCrop"
                     android:padding="2dp"
                     app:strokeWidth="2dp"

@@ -34,18 +34,18 @@
                 <ImageView
                     android:id="@+id/character_video"
                     android:layout_width="250dp"
-                    android:layout_height="350dp"
+                    android:layout_height="339dp"
                     android:layout_gravity="center"
                     android:layout_marginTop="120dp"
-                    android:layout_marginBottom="40dp"
+                    android:layout_marginBottom="50dp"
                     android:elevation="8dp"
-                    tools:src="@drawable/male_character"
-                    tools:ignore="ContentDescription" />
+                    tools:ignore="ContentDescription"
+                    tools:src="@drawable/male_character" />
 
                 <RelativeLayout
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:paddingStart="16dp"
+                    android:layout_height="77dp"
+                    android:paddingStart="1dp"
                     android:paddingTop="16dp"
                     android:paddingEnd="16dp">
 
@@ -54,7 +54,7 @@
                         android:layout_width="48dp"
                         android:layout_height="48dp"
                         android:layout_alignParentStart="true"
-                        android:layout_marginStart="14dp"
+                        android:layout_marginStart="16dp"
                         android:padding="10dp"
                         android:src="@drawable/ic_notification"
                         app:tint="@android:color/white"
@@ -62,8 +62,8 @@
 
                     <ImageView
                         android:id="@+id/streak_icon"
-                        android:layout_width="100dp"
-                        android:layout_height="100dp"
+                        android:layout_width="60dp"
+                        android:layout_height="70dp"
                         android:layout_alignParentEnd="true"
                         android:layout_centerVertical="true"
                         android:layout_marginEnd="16dp"
@@ -122,145 +122,278 @@
                     <com.google.android.material.card.MaterialCardView
                         android:id="@+id/steps_card"
                         android:layout_width="0dp"
-                        android:layout_height="100dp"
-                        android:layout_margin="4dp"
+                        android:layout_height="110dp"
+                        android:layout_margin="6dp"
                         android:layout_columnWeight="1"
-                        app:cardBackgroundColor="#23233B"
-                        app:cardCornerRadius="8dp">
+                        app:cardBackgroundColor="#1E1E1E"
+                        app:strokeColor="#333333"
+                        app:strokeWidth="1dp"
+                        app:cardCornerRadius="16dp"
+                        app:cardElevation="4dp">
 
-                        <LinearLayout
+                        <androidx.constraintlayout.widget.ConstraintLayout
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
-                            android:gravity="center"
-                            android:orientation="vertical"
                             android:padding="12dp">
 
+                            <ImageView
+                                android:id="@+id/icon_steps"
+                                android:layout_width="24dp"
+                                android:layout_height="24dp"
+                                android:src="@drawable/ic_steps"
+                                app:tint="#B4F656"
+                                app:layout_constraintStart_toStartOf="parent"
+                                app:layout_constraintTop_toTopOf="parent" />
+
                             <TextView
-                                android:id="@+id/steps_label"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="Steps"
-                                android:textColor="#00FFFF"
-                                android:textSize="14sp"
-                                android:textStyle="bold" />
+                                android:textColor="#AAAAAA"
+                                android:textSize="12sp"
+                                app:layout_constraintEnd_toEndOf="parent"
+                                app:layout_constraintTop_toTopOf="parent"
+                                app:layout_constraintBottom_toBottomOf="@id/icon_steps"/>
 
                             <TextView
                                 android:id="@+id/steps_value"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:layout_marginTop="8dp"
+                                android:text="8,240"
                                 android:textColor="#FFFFFF"
-                                android:textSize="13sp"
-                                tools:text="0 / 10,000" />
-                        </LinearLayout>
+                                android:textSize="22sp"
+                                android:textStyle="bold"
+                                android:fontFamily="sans-serif-medium"
+                                app:layout_constraintStart_toStartOf="parent"
+                                app:layout_constraintBottom_toTopOf="@id/progress_steps"
+                                app:layout_constraintTop_toBottomOf="@id/icon_steps"/>
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="/ 10k"
+                                android:textColor="#666666"
+                                android:textSize="12sp"
+                                android:layout_marginStart="4dp"
+                                android:layout_marginBottom="4dp"
+                                app:layout_constraintStart_toEndOf="@id/steps_value"
+                                app:layout_constraintBottom_toBottomOf="@id/steps_value"/>
+
+                            <ProgressBar
+                                android:id="@+id/progress_steps"
+                                style="?android:attr/progressBarStyleHorizontal"
+                                android:layout_width="match_parent"
+                                android:layout_height="4dp"
+                                android:progress="82"
+                                android:progressTint="#B4F656"
+                                app:layout_constraintBottom_toBottomOf="parent"/>
+
+                        </androidx.constraintlayout.widget.ConstraintLayout>
                     </com.google.android.material.card.MaterialCardView>
 
                     <com.google.android.material.card.MaterialCardView
                         android:id="@+id/calories_card"
                         android:layout_width="0dp"
-                        android:layout_height="100dp"
-                        android:layout_margin="4dp"
+                        android:layout_height="110dp"
+                        android:layout_margin="6dp"
                         android:layout_columnWeight="1"
-                        app:cardBackgroundColor="#23233B"
-                        app:cardCornerRadius="8dp">
+                        app:cardBackgroundColor="#1E1E1E"
+                        app:strokeColor="#333333"
+                        app:strokeWidth="1dp"
+                        app:cardCornerRadius="16dp"
+                        app:cardElevation="4dp">
 
-                        <LinearLayout
+                        <androidx.constraintlayout.widget.ConstraintLayout
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
-                            android:gravity="center"
-                            android:orientation="vertical"
                             android:padding="12dp">
 
+                            <ImageView
+                                android:id="@+id/icon_cals"
+                                android:layout_width="24dp"
+                                android:layout_height="24dp"
+                                android:src="@drawable/ic_fire"
+                                app:tint="#FF9800"
+                                app:layout_constraintStart_toStartOf="parent"
+                                app:layout_constraintTop_toTopOf="parent" />
+
                             <TextView
-                                android:id="@+id/calories_label"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Calories"
-                                android:textColor="#00FFFF"
-                                android:textSize="14sp"
-                                android:textStyle="bold" />
+                                android:text="Kcal"
+                                android:textColor="#AAAAAA"
+                                android:textSize="12sp"
+                                app:layout_constraintEnd_toEndOf="parent"
+                                app:layout_constraintTop_toTopOf="parent"
+                                app:layout_constraintBottom_toBottomOf="@id/icon_cals"/>
 
                             <TextView
                                 android:id="@+id/calories_value"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:layout_marginTop="8dp"
+                                android:text="640"
                                 android:textColor="#FFFFFF"
-                                android:textSize="13sp"
-                                tools:text="0 kcal" />
-                        </LinearLayout>
+                                android:textSize="22sp"
+                                android:textStyle="bold"
+                                android:fontFamily="sans-serif-medium"
+                                app:layout_constraintStart_toStartOf="parent"
+                                app:layout_constraintBottom_toTopOf="@id/progress_cals"
+                                app:layout_constraintTop_toBottomOf="@id/icon_cals"/>
+
+                            <ProgressBar
+                                android:id="@+id/progress_cals"
+                                style="?android:attr/progressBarStyleHorizontal"
+                                android:layout_width="match_parent"
+                                android:layout_height="4dp"
+                                android:progress="65"
+                                android:progressTint="#FF9800"
+                                app:layout_constraintBottom_toBottomOf="parent"/>
+
+                        </androidx.constraintlayout.widget.ConstraintLayout>
                     </com.google.android.material.card.MaterialCardView>
 
                     <com.google.android.material.card.MaterialCardView
                         android:id="@+id/minutes_card"
                         android:layout_width="0dp"
-                        android:layout_height="100dp"
-                        android:layout_margin="4dp"
+                        android:layout_height="110dp"
+                        android:layout_margin="6dp"
                         android:layout_columnWeight="1"
-                        app:cardBackgroundColor="#23233B"
-                        app:cardCornerRadius="8dp">
+                        app:cardBackgroundColor="#1E1E1E"
+                        app:strokeColor="#333333"
+                        app:strokeWidth="1dp"
+                        app:cardCornerRadius="16dp"
+                        app:cardElevation="4dp">
 
-                        <LinearLayout
+                        <androidx.constraintlayout.widget.ConstraintLayout
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
-                            android:gravity="center"
-                            android:orientation="vertical"
                             android:padding="12dp">
 
+                            <ImageView
+                                android:id="@+id/icon_time"
+                                android:layout_width="24dp"
+                                android:layout_height="24dp"
+                                android:src="@drawable/ic_timer"
+                                app:tint="#2196F3"
+                                app:layout_constraintStart_toStartOf="parent"
+                                app:layout_constraintTop_toTopOf="parent" />
+
                             <TextView
-                                android:id="@+id/minutes_label"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Active Minutes"
-                                android:textColor="#00FFFF"
-                                android:textSize="14sp"
-                                android:textStyle="bold" />
+                                android:text="Active"
+                                android:textColor="#AAAAAA"
+                                android:textSize="12sp"
+                                app:layout_constraintEnd_toEndOf="parent"
+                                app:layout_constraintTop_toTopOf="parent"
+                                app:layout_constraintBottom_toBottomOf="@id/icon_time"/>
 
                             <TextView
                                 android:id="@+id/minutes_value"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:layout_marginTop="8dp"
+                                android:text="52"
                                 android:textColor="#FFFFFF"
-                                android:textSize="13sp"
-                                tools:text="45 / 60 mins" />
-                        </LinearLayout>
+                                android:textSize="22sp"
+                                android:textStyle="bold"
+                                android:fontFamily="sans-serif-medium"
+                                app:layout_constraintStart_toStartOf="parent"
+                                app:layout_constraintBottom_toTopOf="@id/progress_time"
+                                app:layout_constraintTop_toBottomOf="@id/icon_time"/>
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="min"
+                                android:textColor="#666666"
+                                android:textSize="12sp"
+                                android:layout_marginStart="4dp"
+                                android:layout_marginBottom="4dp"
+                                app:layout_constraintStart_toEndOf="@id/minutes_value"
+                                app:layout_constraintBottom_toBottomOf="@id/minutes_value"/>
+
+                            <ProgressBar
+                                android:id="@+id/progress_time"
+                                style="?android:attr/progressBarStyleHorizontal"
+                                android:layout_width="match_parent"
+                                android:layout_height="4dp"
+                                android:progress="88"
+                                android:progressTint="#2196F3"
+                                app:layout_constraintBottom_toBottomOf="parent"/>
+
+                        </androidx.constraintlayout.widget.ConstraintLayout>
                     </com.google.android.material.card.MaterialCardView>
 
                     <com.google.android.material.card.MaterialCardView
                         android:id="@+id/water_card"
                         android:layout_width="0dp"
-                        android:layout_height="100dp"
-                        android:layout_margin="4dp"
+                        android:layout_height="110dp"
+                        android:layout_margin="6dp"
                         android:layout_columnWeight="1"
-                        app:cardBackgroundColor="#23233B"
-                        app:cardCornerRadius="8dp">
+                        app:cardBackgroundColor="#1E1E1E"
+                        app:strokeColor="#333333"
+                        app:strokeWidth="1dp"
+                        app:cardCornerRadius="16dp"
+                        app:cardElevation="4dp">
 
-                        <LinearLayout
+                        <androidx.constraintlayout.widget.ConstraintLayout
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
-                            android:gravity="center"
-                            android:orientation="vertical"
                             android:padding="12dp">
 
+                            <ImageView
+                                android:id="@+id/icon_water"
+                                android:layout_width="24dp"
+                                android:layout_height="24dp"
+                                android:src="@drawable/ic_water_drop"
+                                app:tint="#00BCD4"
+                                app:layout_constraintStart_toStartOf="parent"
+                                app:layout_constraintTop_toTopOf="parent" />
+
                             <TextView
-                                android:id="@+id/water_label"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Water Intake"
-                                android:textColor="#00FFFF"
-                                android:textSize="14sp"
-                                android:textStyle="bold" />
+                                android:text="Water"
+                                android:textColor="#AAAAAA"
+                                android:textSize="12sp"
+                                app:layout_constraintEnd_toEndOf="parent"
+                                app:layout_constraintTop_toTopOf="parent"
+                                app:layout_constraintBottom_toBottomOf="@id/icon_water"/>
 
                             <TextView
                                 android:id="@+id/water_value"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:layout_marginTop="8dp"
+                                android:text="1.8"
                                 android:textColor="#FFFFFF"
-                                android:textSize="13sp"
-                                tools:text="1.8 / 2 L" />
-                        </LinearLayout>
+                                android:textSize="22sp"
+                                android:textStyle="bold"
+                                android:fontFamily="sans-serif-medium"
+                                app:layout_constraintStart_toStartOf="parent"
+                                app:layout_constraintBottom_toTopOf="@id/progress_water"
+                                app:layout_constraintTop_toBottomOf="@id/icon_water"/>
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Liters"
+                                android:textColor="#666666"
+                                android:textSize="12sp"
+                                android:layout_marginStart="4dp"
+                                android:layout_marginBottom="4dp"
+                                app:layout_constraintStart_toEndOf="@id/water_value"
+                                app:layout_constraintBottom_toBottomOf="@id/water_value"/>
+
+                            <ProgressBar
+                                android:id="@+id/progress_water"
+                                style="?android:attr/progressBarStyleHorizontal"
+                                android:layout_width="match_parent"
+                                android:layout_height="4dp"
+                                android:progress="75"
+                                android:progressTint="#00BCD4"
+                                app:layout_constraintBottom_toBottomOf="parent"/>
+
+                        </androidx.constraintlayout.widget.ConstraintLayout>
                     </com.google.android.material.card.MaterialCardView>
 
                     <View
@@ -269,10 +402,9 @@
                         android:layout_height="180dp"
                         android:layout_columnSpan="2"
                         android:layout_gravity="fill_horizontal"
-                        android:layout_marginTop="4dp"
-                        android:layout_marginBottom="20dp"
-                        android:background="#1B1B2F" />
-
+                        android:layout_margin="6dp"
+                        android:background="@drawable/bg_search_modern"
+                        android:backgroundTint="#1AFFFFFF"/>
                 </GridLayout>
             </LinearLayout>
         </LinearLayout>
