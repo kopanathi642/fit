@@ -103,6 +103,11 @@ class Phone {
 
     fun rest(ms: Long) = Thread.sleep(ms)
 
+    /** Puts a picture that the app made next to the screenshots. */
+    fun keep(picture: File, name: String) {
+        picture.copyTo(File(shots, "%02d_%s.jpg".format(count++, name)), overwrite = true)
+    }
+
     fun shot(name: String) {
         val full = tools.uiAutomation.takeScreenshot() ?: return
         val w = 480

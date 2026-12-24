@@ -56,6 +56,7 @@ These need a person, a real phone or your own accounts.
 
 - Community, friends, chat and leaderboards. They need a server, moderation and reporting before Google Play accepts them, so there is no empty tab for them.
 - Videos of real people. The demos are 3D.
+- Screens in Hindi or Telugu. The coach speaks and writes them, but buttons and texts are in English.
 - A character face made from a photo.
 - A chatbot. The coach answers fixed questions from the person's own plan and history.
 - Offline speech for a language that the phone has no voice for. The text still shows on the screen.

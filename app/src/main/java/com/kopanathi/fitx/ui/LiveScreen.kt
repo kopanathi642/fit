@@ -631,17 +631,18 @@ private val bones =
                 }
                 Gap(8)
             }
-            if (r.complete && streak.current > 0) {
-                Quiet("Share my streak", Modifier.fillMaxWidth().testTag("share"), Icons.Share) {
-                    Share.streak(m, c, streak.current, s.profile?.name ?: "")
+            Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
+                if (r.complete && streak.current > 0) {
+                    Quiet("Share", Modifier.weight(1f).testTag("share"), Icons.Share) {
+                        Share.streak(m, c, streak.current, s.profile?.name ?: "")
+                    }
                 }
-                Gap(8)
-            }
-            Go("Done", Modifier.fillMaxWidth().testTag("done"), enabled = saved) {
-                val id = ui.finished?.id
-                m.launch { if (id != null) m.store.rate(id) { it.copy(effort = effort, pain = pain) } }
-                m.live.leave()
-                m.home()
+                Go("Done", Modifier.weight(1.4f).testTag("done"), enabled = saved) {
+                    val id = ui.finished?.id
+                    m.launch { if (id != null) m.store.rate(id) { it.copy(effort = effort, pain = pain) } }
+                    m.live.leave()
+                    m.home()
+                }
             }
         }
     }

@@ -6,6 +6,7 @@ import com.kopanathi.fitx.core.Phase
 import com.kopanathi.fitx.core.Proof
 import com.kopanathi.fitx.core.Source
 import com.kopanathi.fitx.data.Db
+import java.io.File
 import java.time.LocalDate
 import java.time.format.TextStyle
 import java.util.Locale
@@ -136,6 +137,7 @@ class WorkoutTest {
         tap(tag("share"))
         rest(6000)
         shot("share")
+        keep(File(app.cacheDir, "exports/fitx-streak.jpg"), "share_card")
         device.pressBack()
         if (!has(tag("done"), 4000)) device.pressBack()
         tap(tag("done"))

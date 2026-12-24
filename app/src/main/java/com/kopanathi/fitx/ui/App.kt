@@ -252,9 +252,7 @@ fun Sheet(close: () -> Unit, content: @Composable ColumnScope.() -> Unit) =
                 val g = com.kopanathi.fitx.core.Goals.timeline(p)
                 answer(
                     "How am I doing?",
-                    "You finished ${s.sessions.count {
-                        it.complete
-                    }} workouts and your streak is ${st.current}. Your goal needs about ${g.lowWeeks} to ${g.highWeeks} weeks from here. " +
+                    "You finished ${s.sessions.count { it.complete }.let { n -> if (n == 1) "1 workout" else "$n workouts" }} and your streak is ${st.current}. Your goal needs about ${g.lowWeeks} to ${g.highWeeks} weeks from here. " +
                         (
                             s.sessions.mapNotNull {
                                 it.quality

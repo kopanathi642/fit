@@ -1,5 +1,6 @@
 package com.kopanathi.fitx.ui
 
+import android.content.ClipData
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
@@ -81,22 +82,13 @@ object Share {
                 ).compress(Bitmap.CompressFormat.JPEG, 92, it)
             }
             val uri = FileProvider.getUriForFile(c, c.packageName + ".files", f)
-            c.startActivity(
-                Intent.createChooser(
-                    Intent(
-                        Intent.ACTION_SEND
-                    ).setType(
-                        "image/jpeg"
-                    ).putExtra(
-                        Intent.EXTRA_STREAM,
-                        uri
-                    ).putExtra(
-                        Intent.EXTRA_TEXT,
-                        "My FitX streak: $number"
-                    ).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION),
-                    "Share my streak"
-                )
-            )
+            val send = Intent(Intent.ACTION_SEND).setType("image/jpeg")
+                .putExtra(Intent.EXTRA_STREAM, uri)
+                .putExtra(Intent.EXTRA_TEXT, "My FitX streak: $number")
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            // the share sheet shows a small copy of the picture when it is attached this way too
+            send.clipData = ClipData.newUri(c.contentResolver, "FitX streak", uri)
+            c.startActivity(Intent.createChooser(send, "Share my streak"))
         }.onFailure { m.notice = "The picture could not be made. Please try again." }
     }
 }
