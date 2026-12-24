@@ -2,6 +2,12 @@
 
 Do these steps once, in this order. Steps 1 to 5 take about an hour. Google's own checks and the test period take longer.
 
+## 0. Check the name first
+
+Other companies already use the name FitX for fitness. A German gym chain with more than 100 gyms has a [FitX app](https://apps.apple.com/app/id6444621085), and Google Play has another app called [FitX-Your AI Health Companion](https://play.google.com/store/apps/developer?id=Fit+X). Google Play can remove an app whose name or logo is too close to someone else's brand, and the owner of a brand can take legal steps.
+
+Before you publish, pick a name that nobody uses for a fitness app, and search for it on Google Play and in the trademark register of your country (for India: <https://ipindia.gov.in>). Do this before step 2, because the app ID contains the name and can never be changed. If you are unsure, ask a lawyer.
+
 ## 1. Turn on accounts and backup
 
 FitX works without an account. To let people save their progress, your Firebase project needs three switches.
@@ -30,7 +36,7 @@ The app ID is now `com.example.fitx`. Google Play does not accept names that sta
 ## 3. Add your name and email
 
 1. In `gradle.properties`, fill in `fitx.contactName` and `fitx.contactEmail`. Use an address that you read. People will write to it.
-2. Run `python3 tools/site.py`. It makes the privacy policy and the account deletion page in `docs/site`. Read both. The privacy policy is a draft that describes what this app does today. I am not a lawyer, so have it checked if you can.
+2. Run `python3 tools/site.py` (on Windows `python tools\site.py`). It makes the privacy policy and the account deletion page in `docs/site`. Read both. The privacy policy is a draft that describes what this app does today. I am not a lawyer, so have it checked if you can.
 3. Put the pages and the database rules online:
 
    ```

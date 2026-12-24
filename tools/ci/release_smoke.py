@@ -14,7 +14,7 @@ def screen():
     return []
 def alive():
     if adb('shell', 'pidof', PKG).strip(): return
-    signs = ('ANR in', 'Reason:', 'Killing', 'has died', 'lmkd', 'lowmemorykiller', 'Fatal signal', 'FATAL', 'backtrace', 'E AndroidRuntime', 'E chromium', 'F DEBUG', 'aw_browser')
+    signs = ('ANR in', 'Reason:', 'Killing', 'has died', 'lmkd', 'lowmemorykiller', 'Fatal signal', 'FATAL', 'backtrace', 'E AndroidRuntime', 'FitXCamera', 'E chromium', 'F DEBUG', 'aw_browser')
     shot('stopped'); raise SystemExit('The app has stopped.\n' + '\n'.join([l for l in adb('logcat', '-d').split('\n') if any(x in l for x in signs)][-70:]))
 def find(tag=None, text=None, wait=40):
     end = time.time() + wait
@@ -22,7 +22,7 @@ def find(tag=None, text=None, wait=40):
         for x in screen():
             if (tag and x.get('resource-id') == tag) or (text and (text in (x.get('text') or '') or text in (x.get('content-desc') or ''))): return [int(v) for v in re.findall(r'\d+', x.get('bounds'))]
         alive(); time.sleep(1)
-    shot('missing'); raise SystemExit(f'Never saw {tag or text}. On screen: {[x.get("text") for x in screen() if x.get("text")][:40]}')
+    shot('missing'); print('\n'.join([l for l in adb('logcat', '-d').split('\n') if 'FitX' in l or 'Caused by' in l][-40:])); raise SystemExit(f'Never saw {tag or text}. On screen: {[x.get("text") for x in screen() if x.get("text")][:40]}')
 def tap(**k): b = find(**k); adb('shell', 'input', 'tap', str((b[0] + b[2]) // 2), str((b[1] + b[3]) // 2)); time.sleep(1.2)
 adb('shell', 'settings', 'put', 'global', 'hide_error_dialogs', '1'); time.sleep(25); adb('uninstall', PKG); print(adb('install', '-r', apk)); adb('logcat', '-c'); adb('shell', 'monkey', '-p', PKG, '-c', 'android.intent.category.LAUNCHER', '1')
 find(tag='start', wait=60); time.sleep(12); shot('release_welcome'); tap(tag='start'); tap(tag='name'); adb('shell', 'input', 'text', 'Kumar'); time.sleep(1)

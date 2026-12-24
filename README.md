@@ -4,6 +4,8 @@ FitX is an Android fitness trainer. It takes a person's details and goal, builds
 
 ![Six screens of the app](docs/pictures/screens.jpg)
 
+Home, a workout, the joints that the camera finds (on a test film), now and goal, the muscle map and progress.
+
 ## What it does
 
 - **Personal plan.** Onboarding asks for body, goal, level, time, place, equipment, limits and free days. Each day gets its own workout, with the reasons behind it. The plan gets harder or easier with the results.

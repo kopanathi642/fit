@@ -51,17 +51,21 @@ class PoseFinder(
             ).setMinPoseDetectionConfidence(.55f).setMinPosePresenceConfidence(.55f).setMinTrackingConfidence(.55f)
             if (mode == RunningMode.LIVE_STREAM) o.setResultListener { r, _ ->
                 onResult(r, width, height)
-            }.setErrorListener { e -> onError(e.message ?: "The camera tracker stopped.") }
+            }.setErrorListener { e ->
+                log(e)
+                onError("The camera coach stopped. You can go on without it and enter your reps yourself.")
+            }
             return PoseLandmarker.createFromOptions(app, o.build())
         }
-        finder = (
-            if (gpu) runCatching {
-                build(Delegate.GPU)
-            }.getOrNull() else null
-            ) ?: runCatching {
-            build(Delegate.CPU)
-        }.onFailure { onError(it.message ?: "The camera tracker could not start.") }.getOrNull()
+        // the graphics chip is faster, but not every phone can use it for this
+        finder = (if (gpu) runCatching { build(Delegate.GPU) }.onFailure(::log).getOrNull() else null)
+            ?: runCatching { build(Delegate.CPU) }.onFailure(::log).getOrNull()
+        if (finder == null) onError("The camera coach can't start on this phone. You can train without it and enter your reps yourself.")
         return finder != null
+    }
+
+    private fun log(e: Throwable) {
+        android.util.Log.w("FitXCamera", "The body tracker reported a problem", e)
     }
 
     fun live(b: Bitmap, ms: Long) {
