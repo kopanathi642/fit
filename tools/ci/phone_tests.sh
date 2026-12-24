@@ -3,6 +3,8 @@
 PKG=$(grep '^fitx.applicationId=' gradle.properties | cut -d= -f2); OUT=phone-results; mkdir -p $OUT; FAIL=0
 adb install -r -t app/build/outputs/apk/debug/app-debug.apk || exit 1
 adb install -r -t app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk || exit 1
+# a slow test phone may show "app is not responding" boxes for its own apps, which would cover FitX
+adb shell settings put global hide_error_dialogs 1; sleep 25; adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS > /dev/null
 adb shell settings put system screen_off_timeout 1800000; adb shell settings put secure show_ime_with_hard_keyboard 0; adb logcat -G 8M; adb logcat -c
 for T in "$@"; do
   echo "=== $T"

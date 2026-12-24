@@ -21,7 +21,7 @@ def find(tag=None, text=None, wait=40):
         alive(); time.sleep(1)
     shot('missing'); raise SystemExit(f'Never saw {tag or text}. On screen: {[x.get("text") for x in screen() if x.get("text")][:40]}')
 def tap(**k): b = find(**k); adb('shell', 'input', 'tap', str((b[0] + b[2]) // 2), str((b[1] + b[3]) // 2)); time.sleep(1.2)
-adb('uninstall', PKG); print(adb('install', '-r', apk)); adb('logcat', '-c'); adb('shell', 'monkey', '-p', PKG, '-c', 'android.intent.category.LAUNCHER', '1')
+adb('shell', 'settings', 'put', 'global', 'hide_error_dialogs', '1'); time.sleep(25); adb('uninstall', PKG); print(adb('install', '-r', apk)); adb('logcat', '-c'); adb('shell', 'monkey', '-p', PKG, '-c', 'android.intent.category.LAUNCHER', '1')
 find(tag='start', wait=60); time.sleep(12); shot('release_welcome'); tap(tag='start'); tap(tag='name'); adb('shell', 'input', 'text', 'Kumar'); time.sleep(1)
 for _ in range(8): tap(tag='next')
 find(tag='startWorkout'); time.sleep(6); shot('release_home'); tap(tag='startWorkout'); tap(tag='noCamera'); time.sleep(6); shot('release_warmup'); alive()

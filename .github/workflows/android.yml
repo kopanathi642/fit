@@ -101,7 +101,7 @@ jobs:
           ls -la app/build/outputs/apk/release app/build/outputs/bundle/release
       - name: Google's own code checks (lint)
         run: |
-          ./gradlew --no-daemon -q :app:lintRelease; R=$?
+          R=0; ./gradlew --no-daemon -q :app:lintRelease > /dev/null 2>&1 || R=$?
           F=$(find app/build -name 'lint-results-release.txt' | head -1); grep -E "(Error|Warning):" "$F" | sed 's/.*fit\/fit\///' | cut -c1-230 | sort | uniq | head -60; tail -1 "$F"; exit $R
       - name: Check the libraries for phones with 16 KB memory pages
         run: |
