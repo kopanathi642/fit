@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -73,7 +74,7 @@ import java.util.Locale
 @Composable fun Week(streak: Streak, today: LocalDate) = Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
     val mon = today.with(DayOfWeek.MONDAY); for (i in 0L..6L) { val d = mon.plusDays(i); val st = streak.days[d] ?: if (d.isAfter(today)) DayState.FUTURE else DayState.NONE; val name = d.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.ENGLISH)
         Column(Modifier.semantics(mergeDescendants = true) { contentDescription = "$name, ${say(st)}" }, horizontalAlignment = Alignment.CenterHorizontally) { P(name.take(1), if (d == today) Ink.Ice else Ink.Dim, MaterialTheme.typography.labelMedium); Gap(4)
-            Box(Modifier.size(34.dp).background(when (st) { DayState.DONE -> Ink.Ember; DayState.SAVED -> Ink.Cyan.copy(alpha = .35f); DayState.REST -> Ink.Raise; DayState.MISSED -> Color(0x33FF6B6B); else -> Color(0x1AFFFFFF) }, CutSmall), Alignment.Center) { when (st) { DayState.DONE -> Icon(Icons.Flame, null, Modifier.size(18.dp), Ink.Night); DayState.SAVED -> Icon(Icons.Shield, null, Modifier.size(16.dp), Ink.Cyan); DayState.REST -> P("rest", Ink.Dim, MaterialTheme.typography.labelSmall); DayState.TODAY -> Box(Modifier.size(8.dp).background(Ink.Lime, CutSmall)); DayState.MISSED -> Icon(Icons.Close, null, Modifier.size(14.dp), Ink.Rose); else -> Unit } } } } }
+            Box(Modifier.size(34.dp).background(when (st) { DayState.DONE -> Ink.Ember; DayState.SAVED -> Ink.Cyan.copy(alpha = .35f); DayState.REST -> Ink.Raise; DayState.MISSED -> Color(0x33FF6B6B); else -> Color(0x1AFFFFFF) }, CutSmall), Alignment.Center) { when (st) { DayState.DONE -> Icon(Icons.Flame, null, Modifier.size(18.dp), Ink.Night); DayState.SAVED -> Icon(Icons.Shield, null, Modifier.size(16.dp), Ink.Cyan); DayState.REST -> P("rest", Ink.Dim, MaterialTheme.typography.labelSmall); DayState.TODAY -> Box(Modifier.size(8.dp).background(Ink.Lime, CircleShape)); DayState.MISSED -> Icon(Icons.Close, null, Modifier.size(14.dp), Ink.Rose); else -> Unit } } } } }
 private fun say(s: DayState) = when (s) { DayState.DONE -> "workout done"; DayState.REST -> "rest day"; DayState.SAVED -> "saved by a streak saver"; DayState.MISSED -> "missed"; DayState.TODAY -> "today's workout is open"; else -> "coming up" }
 
 /** Today's workout with the reasons behind it, and every way to change it. */

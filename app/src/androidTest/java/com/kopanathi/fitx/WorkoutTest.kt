@@ -31,9 +31,9 @@ class WorkoutTest {
         find(text("Which is closest to you now?")); rest(1200); shot("body_now"); tap(tag("next"))
         find(text("What are you working towards?")); rest(3500); shot("body_goal"); tap(tag("next"))
         find(text("Pick your goals")); shot("goals"); tap(tag("next"))
-        find(text("How do you train?")); tap(By.text("10 min").also { reach(it) }); shot("how"); tap(tag("next"))
+        find(text("How do you train?")); tap(By.text("10 min").also { reach(it) }); rest(600); shot("how"); tap(tag("next"))
         find(text("Which days suit you?")); val today = LocalDate.now().dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.ENGLISH); if (!find(text(today)).isSelected && find(text(today)).parent?.isSelected != true) tap(text(today)); rest(500); shot("days"); tap(tag("next"))
-        find(By.textStartsWith("Your plan is ready")); shot("plan_ready"); tap(tag("next"))
+        find(By.textStartsWith("Your plan is ready")); rest(700); shot("plan_ready"); tap(tag("next"))
         find(tag("startWorkout"), 20_000); rest(4500); shot("home")
         assertEquals("Kumar", state.profile?.name); assertEquals(10, state.profile?.minutes); assertTrue(LocalDate.now().dayOfWeek in state.profile!!.days)
         assertEquals("0", words().first { it == "0" })
@@ -51,7 +51,7 @@ class WorkoutTest {
                 Phase.WARM, Phase.COOL, Phase.REST -> if (has(tag("skip"), 2000)) runCatching { tap(tag("skip"), 1000) }
                 Phase.DEMO, Phase.PRACTICE -> if (has(tag("ready"), 2000)) runCatching { tap(tag("ready"), 1000) }
                 Phase.WORK -> if (has(tag("enterReps"), 1500)) {
-                    if (!early) { early = true; tap(tag("enterReps")); tap(tag("saveSet")); assertTrue("A set saved after one second must be refused", has(By.textStartsWith("That was very quick"), 4000)); shot("too_quick"); device.pressBack(); assertTrue(state.run?.sets.isNullOrEmpty()) }
+                    if (!early) { early = true; tap(tag("enterReps")); find(tag("saveSet")); while ((find(tag("repCount")).text.toIntOrNull() ?: 0) > 0) find(By.desc("One less")).click(); tap(tag("saveSet")); assertTrue("A set without reps is refused", has(text("Enter how many you did."), 4000)); shot("no_reps"); device.pressBack(); rest(600); assertTrue(state.run?.sets.isNullOrEmpty()) }
                     rest(17_000); val before = sets(); tap(tag("enterReps")); if (before == 0) shot("enter_reps"); tap(tag("saveSet")); rest(800); assertEquals("One set is saved once", before + 1, maxOf(sets(), before + if (has(tag("finished"))) 1 else 0))
                 } else rest(1000)
                 else -> rest(500)

@@ -69,7 +69,7 @@ jobs:
           ram-size: 4096M
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front emulated
-          script: bash tools/ci/phone_tests.sh WorkoutTest#a_new_person_gets_a_plan WorkoutTest#b_the_workout_must_really_be_done WorkoutTest#c_every_screen_opens WorkoutTest#d_the_camera_never_invents_reps WorkoutTest#e_everything_is_still_there_after_a_restart WorkoutTest#f_an_account_keeps_everything
+          script: bash tools/ci/phone_tests.sh BodyTest WorkoutTest#a_new_person_gets_a_plan WorkoutTest#b_the_workout_must_really_be_done WorkoutTest#c_every_screen_opens WorkoutTest#d_the_camera_never_invents_reps WorkoutTest#e_everything_is_still_there_after_a_restart WorkoutTest#f_an_account_keeps_everything
       - name: Pictures from the phone
         if: always()
         run: pip install --quiet pillow && python3 tools/ci/pictures.py phone-results/files/shots

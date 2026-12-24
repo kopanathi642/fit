@@ -10,5 +10,5 @@ for T in "$@"; do
   grep -q "^OK (" "$OUT/${T//[^A-Za-z0-9_]/_}.txt" || FAIL=1
 done
 adb exec-out run-as "$PKG" tar cf - files/shots > $OUT/shots.tar 2>/dev/null; tar xf $OUT/shots.tar -C $OUT 2>/dev/null; rm -f $OUT/shots.tar
-adb logcat -d > $OUT/logcat.txt; echo "=== problems in the phone log"; grep -E "FATAL EXCEPTION|FitX3D|ANR in|Fatal signal" -A 14 $OUT/logcat.txt | grep -vE "^--$" | head -120
+adb logcat -d > $OUT/logcat.txt; echo "=== body tracker"; grep "FitXBody" $OUT/logcat.txt | sed 's/.*FitXBody *: //'; echo "=== problems in the phone log"; grep -E "FATAL EXCEPTION|FitX3D|ANR in|Fatal signal" -A 14 $OUT/logcat.txt | grep -vE "^--$" | head -120
 exit $FAIL

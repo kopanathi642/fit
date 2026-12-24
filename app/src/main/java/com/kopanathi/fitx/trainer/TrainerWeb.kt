@@ -66,7 +66,7 @@ class TrainerWeb(private val app: Context) {
                 override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean { val box = view.parent as? FrameLayout; box?.removeView(view); view.destroy(); web = null; loaded = false; waiting.clear(); _pages.value++; if (_pages.value <= 3 && box != null) { _state.value = Trainer3D.LOADING; main.postDelayed({ if (web == null) box.addView(make().also { web = it }); onFresh() }, 400) } else _state.value = Trainer3D.FAILED; return true }
             }
             webChromeClient = object : WebChromeClient() { override fun onConsoleMessage(m: ConsoleMessage): Boolean { if (m.messageLevel() == ConsoleMessage.MessageLevel.ERROR) android.util.Log.w("FitX3D", "${m.message()} (${m.sourceId()}:${m.lineNumber()})"); return true } }
-            addJavascriptInterface(Bridge(), "FitXHost"); loadUrl("https://$HOST/assets/trainer/index.html")
+            addJavascriptInterface(Bridge(), "FitXHost"); loadUrl("https://$HOST/assets/trainer/index.html"); val page = this; main.postDelayed({ if (web === page && !loaded) _state.value = Trainer3D.FAILED }, 45_000)
         }
     }
     fun warmUp() { if (web == null) web = make() }

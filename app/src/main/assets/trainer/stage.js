@@ -53,7 +53,7 @@ export class Stage {
   // ---------------------------------------------------------------- playback
   play(id, o = {}) {
     const m = MOVES[id] ? id : 'idle'; const first = this.move !== m; if (first && this.main) this.from = this._snap(this.main); if (first) { this.blend = 0; this.blendLen = o.cut ? .001 : .6; this.t = 0; }
-    this.move = m; if (o.speed) this.speed = o.speed; this.playing = o.playing !== false; this.side = o.side || null; this._props(MOVES[m].props || []); this._frame(!!o.cut); if (o.view) this.look(o.view); else if (first && this.mode === 'coach' && MOVES[m].view) this.look(MOVES[m].view);
+    this.move = m; if (o.speed) this.speed = o.speed; this.playing = o.playing !== false; this.side = o.side || null; this._props(MOVES[m].props || []); if (o.view) this.look(o.view); else if (first && this.mode === 'coach' && MOVES[m].view) this.look(MOVES[m].view); this._frame(!!o.cut);
   }
   _snap(h) { return { p: h.rig.root.position.clone(), q: h.rig.bones.map(b => b.quaternion.clone()) }; }
   _pose(h, move, t) {
@@ -142,6 +142,12 @@ export class Stage {
     this.turn.rotation.y = -V.az; const w = V.c.clone().applyAxisAngle(new V3(0, 1, 0), -V.az), t = Math.tan(this.cam.fov * Math.PI / 360), d = Math.max(V.size / (2 * t), V.wide / (2 * t * this.cam.aspect)) * V.zoom + .35;
     this.cam.position.set(w.x, Math.max(.12, w.y + Math.sin(V.el) * d), w.z + Math.cos(V.el) * d); this.cam.lookAt(w); this.key.target.position.copy(w); this.key.position.set(w.x + 2.0, 4.2, w.z + 3.0); this.key.target.updateMatrixWorld(); this.r.render(this.scene, this.cam);
   }
-  start() { let last = performance.now(), acc = 0, n = 0; const loop = now => { this.raf = requestAnimationFrame(loop); const ms = now - last; last = now; if (ms > 400) return; this.step(Math.min(ms, 100) / 1000); acc += ms; if (++n === 50) { const avg = acc / n; if (avg > 36 && this.ratio > .8) { this.ratio = Math.max(.8, this.ratio * .82); if (avg > 60) this.r.shadowMap.enabled = false; } n = 0; acc = 0; } }; this.raf = requestAnimationFrame(loop); }
+  /** Draws all the time. If the phone is too slow, the picture gets simpler instead of stopping. */
+  start() {
+    let last = performance.now(), acc = 0, n = 0; const loop = now => {
+      this.raf = requestAnimationFrame(loop); const ms = now - last; last = now; this.step(Math.min(ms, 100) / 1000); if (ms > 1500) return; acc += ms;
+      if (++n >= 45 || acc > 2500) { const avg = acc / n; n = 0; acc = 0; if (avg > 36) { if (this.ratio > .8) this.ratio = Math.max(.8, this.ratio * .8); else if (avg > 90 && this.ratio > .55) this.ratio = .55; if (avg > 55) this.key.castShadow = false; } }
+    }; this.raf = requestAnimationFrame(loop);
+  }
   stop() { cancelAnimationFrame(this.raf); }
 }

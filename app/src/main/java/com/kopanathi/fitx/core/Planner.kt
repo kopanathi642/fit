@@ -127,7 +127,8 @@ object Planner {
         else if (!training) why += "Today is a rest day, so this is only an easy session. Your streak is safe without it."
         if (split == Split.RECOVER && training) why += if (base != split) "You said you are tired, so today is gentle movement instead of cardio." else "Muscles grow while they recover, so today is light on purpose."
         else if (tired.isNotEmpty() && recent != null) { val fresh = worked - tired; val a = names(tired); val b = names(fresh); if (b.isNotEmpty() && a.isNotEmpty()) why += "You trained $a last time, so today puts more work on $b." }
-        goalReason(p)?.let { why += it }
+        if (training && !t.extra && split != Split.RECOVER) { val n = next(p, date.plusDays(1)); val s2 = splitFor(p, n); if (s2 != split) why += "Today is ${split.title.substringBefore(":").lowercase()}. ${s2.title.substringBefore(":")} comes on ${n.dayOfWeek.name.lowercase().replaceFirstChar { it.uppercase() }}, so every part gets time to recover." }
+        why += goalReason(p)
         val up = main.filter { progress(it.ex, p, past).step > 0 }; if (up.isNotEmpty()) why += "You did well on ${up.take(2).joinToString(" and ") { it.ex.name.lowercase() }}, so ${if (up.size == 1) "it moves" else "they move"} up a step."
         val down = main.filter { progress(it.ex, p, past).step < 0 }; if (down.isNotEmpty()) why += "I made ${down.first().ex.name.lowercase()} easier after your last session."
         if (hurt.isNotEmpty()) why += "I left out ${hurt.mapNotNull { Catalog[it]?.name?.lowercase() }.take(2).joinToString(" and ")} because you reported pain. If pain stays, please see a doctor."
@@ -138,16 +139,16 @@ object Planner {
         if (t.noGear) why += "No equipment needed today."
         if (quiet) why += "There is no jumping, so your neighbours can relax."
         val total = Workout(date.toString(), if (t.minutes != null && t.minutes <= 12) "Quick ${split.title.substringBefore(":").lowercase()}" else split.title, warm, main, cool, why, !t.extra)
-        return total.copy(why = why + "It should take about ${total.minutes} minutes.")
+        return total
     }
     private fun names(m: Set<String>) = Area.values().filter { a -> a.muscles.any { it in m } }.map { it.label.lowercase() }.take(2).joinToString(" and ")
-    private fun goalReason(p: Profile): String? = when {
+    private fun goalReason(p: Profile): String = when {
         Goal.BUILD_MUSCLE in p.goals || p.goal == Physique.MUSCULAR -> "To build towards your ${p.goal.label.lowercase()} goal, each set should end when only two or three good reps are left."
         Goal.LOSE_FAT in p.goals -> "Short rests keep your heart rate up, which supports your fat-loss goal while you keep your muscle."
         Goal.GET_STRONGER in p.goals -> "Longer rests help you give every set full strength."
         Goal.STAMINA in p.goals -> "Steady movement with short rests builds your stamina."
         Goal.FLEXIBILITY in p.goals -> "Move through the full range. That is what improves how you move."
-        else -> null }
+        else -> "A mix of strength, balance and stamina keeps you fit for everyday life." }
 
     /** Other exercises for the same job, for "swap this". */
     fun swaps(id: String, p: Profile, t: Today = Today()): List<Exercise> { val e = Catalog.need(id); return Catalog.all.filter { it.id != id && it.pattern !in setOf(WARM, STRETCH) && Catalog.usable(it, p, t.noGear, p.quiet || t.quiet) }

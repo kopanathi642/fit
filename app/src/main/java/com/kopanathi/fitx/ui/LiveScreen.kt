@@ -53,6 +53,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.kopanathi.fitx.camera.PoseCamera
 import com.kopanathi.fitx.core.Body
@@ -69,6 +71,8 @@ import kotlin.math.max
 
 @Composable fun LiveScreen(m: Model, s: State) {
     val ui by m.live.ui.collectAsState(); val run = ui.run; val c = LocalContext.current; var leaving by remember { mutableStateOf(false) }; var typing by remember { mutableStateOf(false) }; var menu by remember { mutableStateOf(false) }
+    fun mayUseCamera() = ContextCompat.checkSelfPermission(c, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+    var allowed by remember { mutableStateOf(mayUseCamera()) }; LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { allowed = mayUseCamera() }
     if (run == null) { LaunchedEffect(Unit) { m.home() }; return }
     DisposableEffect(Unit) { val w = (c as? android.app.Activity)?.window; w?.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); onDispose { w?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) } }
     BackHandler { if (run.phase == Phase.DONE) Unit else { m.live.pause(true); leaving = true } }
@@ -80,12 +84,12 @@ import kotlin.math.max
         Bar(run.done.toFloat() / max(1, run.total), Modifier.padding(horizontal = 12.dp), height = 4.dp); Gap(8)
         // the person on the left, the trainer on the right
         Row(Modifier.fillMaxWidth().weight(1f).padding(horizontal = 8.dp), Arrangement.spacedBy(6.dp)) {
-            if (cam) CameraPane(m, s, ui, Modifier.weight(1f).fillMaxHeight())
+            if (cam) CameraPane(m, s, ui, allowed, { allowed = it }, Modifier.weight(1f).fillMaxHeight())
             Box(Modifier.weight(if (cam) 1f else 2f).fillMaxHeight().clip(Cut)) { TrainerView(m.trainer, Modifier.fillMaxSize(), listOf(s.settings.gym, s.settings.trainer)) { run(m.gym(s.settings), listOf("mode", "coach"), m.who(s)) }; Angles(m, Modifier.align(Alignment.TopEnd).padding(6.dp))
                 if (!cam && run.phase in setOf(Phase.WORK, Phase.DEMO)) run.item?.let { i -> Glass(Modifier.align(Alignment.BottomCenter).padding(10.dp), pad = 10.dp) { P(i.ex.steps[(run.clock / 5) % i.ex.steps.size], Ink.Ice, align = TextAlign.Center) } } }
-            if (wide) Column(Modifier.width(300.dp).fillMaxHeight().verticalScroll(rememberScrollState())) { Panel(m, ui, run) { typing = true } }
+            if (wide) Column(Modifier.width(300.dp).fillMaxHeight().verticalScroll(rememberScrollState())) { Panel(m, ui, run, allowed) { typing = true } }
         }
-        if (!wide) Panel(m, ui, run) { typing = true }
+        if (!wide) Panel(m, ui, run, allowed) { typing = true }
     }
     if (typing) Reps(m, ui, run) { typing = false }
     if (leaving) Sheet({ leaving = false; m.live.pause(false) }) { H("Leave this workout?", MaterialTheme.typography.titleLarge); Gap(6); P("Your ${run.done} finished ${if (run.done == 1) "set is" else "sets are"} saved. You can continue any time today."); Gap(16); Go("Keep training", Modifier.fillMaxWidth()) { leaving = false; m.live.pause(false) }; Gap(8); Quiet("Save and leave", Modifier.fillMaxWidth()) { leaving = false; m.live.leave(); m.home() }; if (run.done > 0) { Gap(8); Quiet("I'm finished for today", Modifier.fillMaxWidth()) { leaving = false; m.live.finishNow() } } }
@@ -100,9 +104,9 @@ private fun under(r: Run): String { val i = r.item; return when (r.phase) { Phas
 
 @Composable private fun Angles(m: Model, modifier: Modifier) { var n by remember { mutableIntStateOf(0) }; val v = listOf("side", "front", "back"); Tap(Icons.Turn, "Change the viewing angle", modifier.size(40.dp)) { m.trainer.run(listOf("view", v[n % 3])); n++ } }
 
-@Composable private fun CameraPane(m: Model, s: State, ui: LiveUi, modifier: Modifier) {
-    val c = LocalContext.current; val owner = LocalLifecycleOwner.current; val body by m.live.body.collectAsState(); var ok by remember { mutableStateOf(ContextCompat.checkSelfPermission(c, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) }; var refused by remember { mutableStateOf(false) }
-    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok = it; refused = !it; m.settings { x -> x.copy(cameraNoticeSeen = true) } }
+@Composable private fun CameraPane(m: Model, s: State, ui: LiveUi, ok: Boolean, onAnswer: (Boolean) -> Unit, modifier: Modifier) {
+    val c = LocalContext.current; val owner = LocalLifecycleOwner.current; val body by m.live.body.collectAsState(); var refused by remember { mutableStateOf(false) }
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { onAnswer(it); refused = !it; m.settings { x -> x.copy(cameraNoticeSeen = true) } }
     Box(modifier.clip(CutSmall).background(Ink.Deep)) {
         if (!ok) Column(Modifier.align(Alignment.Center).padding(14.dp).verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
             H("Let your coach see you", MaterialTheme.typography.titleMedium, align = TextAlign.Center); Gap(6); P("The camera counts reps and checks your movement. Pictures are read on this phone, then thrown away. Nothing is recorded or sent.", style = MaterialTheme.typography.bodySmall, align = TextAlign.Center); Gap(12)
@@ -119,14 +123,14 @@ private val bones = listOf(11 to 12, 11 to 13, 13 to 15, 12 to 14, 14 to 16, 11 
 @Composable private fun Skeleton(b: Body?, mirror: Boolean, on: Boolean) = Canvas(Modifier.fillMaxSize()) { val p = b ?: return@Canvas; val k = max(size.width / p.aspect, size.height); val w = k * p.aspect; val ox = (size.width - w) / 2; val oy = (size.height - k) / 2; fun at(i: Int): Offset { val q = p.p[i]; return Offset(ox + (if (mirror) 1 - q.x else q.x) * w, oy + q.y * k) }; val col = if (on) Ink.Cyan else Ink.Ember
     for ((a, z) in bones) if (p.p[a].seen > .5f && p.p[z].seen > .5f) drawLine(col.copy(alpha = .75f), at(a), at(z), 5f, StrokeCap.Round); for (i in listOf(11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28)) if (p.p[i].seen > .5f) { drawCircle(Ink.Night, 9f, at(i)); drawCircle(col, 6f, at(i)) } }
 
-@Composable private fun Panel(m: Model, ui: LiveUi, r: Run, type: () -> Unit) = Column(Modifier.fillMaxWidth().padding(12.dp)) {
+@Composable private fun Panel(m: Model, ui: LiveUi, r: Run, allowed: Boolean, type: () -> Unit) = Column(Modifier.fillMaxWidth().padding(12.dp)) {
     val talking by m.live.speaker.talking.collectAsState(); val i = r.item; val tone = when (ui.tone) { Tone.FIX -> Ink.Ember; Tone.GOOD -> Ink.Lime; Tone.WARN -> Ink.Cyan; else -> Ink.Ice }
     Row(Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }, verticalAlignment = Alignment.CenterVertically) { Wave(talking, color = tone); Gap(12); AnimatedContent(ui.message, Modifier.weight(1f), { fadeIn() togetherWith fadeOut() }, label = "message") { P(it, tone, MaterialTheme.typography.bodyLarge, Modifier.testTag("coachMessage")) } }; Gap(12)
+    if (r.phase == Phase.CAMERA) { CameraHelp(m, allowed); return@Column }
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         val (part, big, small) = when (r.phase) { Phase.WORK -> if (i!!.ex.timed) Triple(ui.hold.toFloat() / i.target, "${ui.hold}", "of ${i.target} s") else if (ui.byCamera) Triple(ui.reps.toFloat() / i.target, "${ui.reps}", "of ${i.target}") else Triple(0f, "${i.target}", "reps"); Phase.REST -> Triple(r.clock / 60f, "${r.clock}", "seconds"); Phase.WARM, Phase.COOL -> Triple(1f - r.clock.toFloat() / (i?.target ?: 1), "${r.clock}", "seconds"); Phase.DEMO -> Triple(1f - r.clock / Run.DEMO_SECONDS.toFloat(), "${r.clock}", "watch"); Phase.PRACTICE -> Triple(ui.depth, "1", "practice"); else -> Triple(0f, "", "") }
         Ring(part, 112.dp, if (r.phase == Phase.REST) Ink.Cyan else Ink.Lime) { Column(horizontalAlignment = Alignment.CenterHorizontally) { H(big, MaterialTheme.typography.displayMedium, modifier = Modifier.testTag("bigNumber")); P(small, style = MaterialTheme.typography.labelMedium) } }; Gap(16)
         Column(Modifier.weight(1f)) { when (r.phase) {
-            Phase.CAMERA -> { P("Make sure your whole body fits in the picture. Clear some space around you."); Gap(10); Quiet("Start anyway", Modifier.fillMaxWidth().testTag("startAnyway"), Icons.Next) { m.live.next() }; Gap(8); Quiet("Train without the camera", Modifier.fillMaxWidth().testTag("withoutCamera")) { m.live.withoutCamera() } }
             Phase.WARM, Phase.COOL -> { P(i?.ex?.purpose ?: ""); Gap(10); Quiet("Next move", Modifier.fillMaxWidth().testTag("skip"), Icons.Next) { m.live.next() } }
             Phase.DEMO -> Go("I'm ready", Modifier.fillMaxWidth().testTag("ready")) { m.live.next() }
             Phase.PRACTICE -> Go("Start the set", Modifier.fillMaxWidth().testTag("ready")) { m.live.next() }
@@ -137,6 +141,10 @@ private val bones = listOf(11 to 12, 11 to 13, 13 to 15, 12 to 14, 14 to 16, 11 
     }
     ui.problem?.let { Gap(8); P(it, Ink.Ember, MaterialTheme.typography.bodySmall) }
 }
+
+@Composable private fun CameraHelp(m: Model, ok: Boolean) {
+    P(if (ok) "Stand back until your whole body fits in the picture, and clear some space around you." else "The camera is the coach's eye. You choose whether to use it.")
+    if (ok) { Gap(12); Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(10.dp)) { Quiet("Start anyway", Modifier.weight(1f).testTag("startAnyway")) { m.live.next() }; Quiet("No camera", Modifier.weight(1f).testTag("withoutCamera")) { m.live.withoutCamera() } } } }
 
 @Composable private fun Reps(m: Model, ui: LiveUi, r: Run, close: () -> Unit) { val i = r.item ?: return; var n by remember { mutableIntStateOf(if (ui.reps > 0) ui.reps else i.target) }; var error by remember { mutableStateOf<String?>(null) }
     Sheet(close) { H("How many did you do?", MaterialTheme.typography.titleLarge); Gap(16); Row(Modifier.fillMaxWidth(), Arrangement.Center, Alignment.CenterVertically) { Tap(Icons.Minus, "One less", Modifier.size(56.dp)) { n = max(0, n - 1); error = null }; H("$n", MaterialTheme.typography.displayLarge, modifier = Modifier.width(130.dp).testTag("repCount"), align = TextAlign.Center); Tap(Icons.Plus, "One more", Modifier.size(56.dp)) { n++; error = null } }; if (error != null) { Gap(8); P(error!!, Ink.Ember, align = TextAlign.Center, modifier = Modifier.fillMaxWidth()) }; Gap(16); Go("Save this set", Modifier.fillMaxWidth().testTag("saveSet")) { error = m.live.manual(n); if (error == null) close() } } }

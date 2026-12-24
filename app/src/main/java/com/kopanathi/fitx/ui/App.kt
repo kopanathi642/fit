@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -63,7 +62,7 @@ import kotlinx.coroutines.delay
         }
         if (m.coachOpen && s.profile != null) CoachSheet(m, s)
         val note = m.notice; LaunchedEffect(note) { if (note != null) { delay(4200); m.notice = null } }
-        AnimatedVisibility(note != null, Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(16.dp), fadeIn(), fadeOut()) { Glass(color = Ink.Raise, line = Ink.Lime.copy(alpha = .5f), pad = 14.dp, onClick = { m.notice = null }) { P(note ?: "", Ink.Ice) } }
+        AnimatedVisibility(note != null, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(start = 16.dp, end = 16.dp, bottom = 84.dp), fadeIn(), fadeOut()) { Glass(color = Ink.Raise, line = Ink.Lime.copy(alpha = .5f), pad = 14.dp, onClick = { m.notice = null }) { P(note ?: "", Ink.Ice) } }
     }
 }
 

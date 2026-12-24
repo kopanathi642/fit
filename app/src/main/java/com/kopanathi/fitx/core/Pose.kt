@@ -67,6 +67,7 @@ class Hold(val need: Need, val points: IntArray, val rules: List<Rule>, val insi
 object Trackers {
     private val LEGS = intArrayOf(Body.L_HIP, Body.R_HIP, Body.L_KNEE, Body.R_KNEE, Body.L_ANKLE, Body.R_ANKLE); private val BODY = intArrayOf(Body.L_SHOULDER, Body.R_SHOULDER)
     private val ARMS = intArrayOf(Body.L_SHOULDER, Body.R_SHOULDER, Body.L_ELBOW, Body.R_ELBOW, Body.L_WRIST, Body.R_WRIST, Body.L_HIP, Body.R_HIP)
+    private val RAISE = intArrayOf(Body.L_SHOULDER, Body.R_SHOULDER, Body.L_ELBOW, Body.R_ELBOW, Body.L_HIP, Body.R_HIP) // hands may be hidden by dumbbells
     // side-on moves only need the side that faces the camera; see Watcher.visible()
     private val knees = Rule(Cue.KNEES_OUT, .45, Need.FRONT) { it.kneeGap < .78 }; private val chest = Rule(Cue.CHEST_UP, .45, Need.SIDE) { it.lean > 58 }; private val sagging = Rule(Cue.HIPS_UP, .0) { it.sag > .075 }; private val piking = Rule(Cue.HIPS_DOWN, .0) { it.sag < -.115 }
     private fun squat(end: Double, need: Need = Need.ANY) = Tracker(need, LEGS + BODY, 168.0, end, Cue.DEEPER, 900, rules = listOf(knees, chest)) { b, _ -> b.knee }
@@ -81,16 +82,16 @@ object Trackers {
         "glute_bridge" to Tracker(Need.SIDE, LEGS + BODY, 132.0, 163.0, Cue.LIFT_HIPS, 900) { b, _ -> b.hip },
         "pushup" to push(90.0), "knee_pushup" to push(92.0), "incline_pushup" to push(92.0), "close_pushup" to push(90.0),
         "pike_pushup" to Tracker(Need.SIDE, ARMS, 152.0, 118.0, Cue.LOWER_CHEST, 800) { b, _ -> b.elbow },
-        "shoulder_press" to Tracker(Need.FRONT, ARMS, 78.0, 152.0, Cue.PRESS_FULL, 800, rules = listOf(Rule(Cue.EVEN_ARMS, .35) { abs(it.elbowL - it.elbowR) > 32 }, Rule(Cue.STAND_TALL, .3, Need.SIDE) { it.lean > 16 })) { b, _ -> if ((b.p[Body.L_WRIST].y + b.p[Body.R_WRIST].y) < (b.p[Body.L_ELBOW].y + b.p[Body.R_ELBOW].y)) b.elbow else 60.0 },
-        "lateral_raise" to Tracker(Need.FRONT, ARMS, 24.0, 74.0, Cue.HIGHER, 900, rules = listOf(Rule(Cue.NOT_SO_HIGH, .9) { maxOf(it.raiseL, it.raiseR) > 112 }, Rule(Cue.EVEN_ARMS, .4) { abs(it.raiseL - it.raiseR) > 26 })) { b, _ -> (b.raiseL + b.raiseR) / 2 },
+        "shoulder_press" to Tracker(Need.FRONT, ARMS, 78.0, 148.0, Cue.PRESS_FULL, 800, rules = listOf(Rule(Cue.EVEN_ARMS, .35) { abs(it.elbowL - it.elbowR) > 32 }, Rule(Cue.STAND_TALL, .3, Need.SIDE) { it.lean > 16 })) { b, _ -> if ((b.p[Body.L_WRIST].y + b.p[Body.R_WRIST].y) < (b.p[Body.L_ELBOW].y + b.p[Body.R_ELBOW].y)) b.elbow else 60.0 },
+        "lateral_raise" to Tracker(Need.FRONT, RAISE, 24.0, 74.0, Cue.HIGHER, 900, rules = listOf(Rule(Cue.NOT_SO_HIGH, .9) { maxOf(it.raiseL, it.raiseR) > 112 }, Rule(Cue.EVEN_ARMS, .4) { abs(it.raiseL - it.raiseR) > 26 })) { b, _ -> (b.raiseL + b.raiseR) / 2 },
         "curl" to curl(), "hammer_curl" to curl(),
         "row" to Tracker(Need.SIDE, ARMS, 152.0, 98.0, Cue.PULL_BACK, 800, rules = listOf(Rule(Cue.KEEP_BACK_STILL, .3) { it.lean < 24 })) { b, _ -> b.elbow },
         "triceps_extension" to Tracker(Need.SIDE, ARMS, 150.0, 86.0, Cue.RANGE, 900) { b, _ -> b.elbow },
         "crunch" to Tracker(Need.SIDE, LEGS + BODY, 127.0, 100.0, Cue.RANGE, 800) { b, _ -> b.hip },
-        "jumping_jack" to Tracker(Need.FRONT, ARMS + intArrayOf(Body.L_ANKLE, Body.R_ANKLE), 38.0, 122.0, Cue.HIGHER, 450) { b, _ -> (b.raiseL + b.raiseR) / 2 },
+        "jumping_jack" to Tracker(Need.FRONT, RAISE + intArrayOf(Body.L_ANKLE, Body.R_ANKLE), 38.0, 122.0, Cue.HIGHER, 450) { b, _ -> (b.raiseL + b.raiseR) / 2 },
         "high_knees" to Tracker(Need.ANY, LEGS + BODY, 158.0, 116.0, Cue.KNEES_HIGH, 220, eachSide = true) { b, l -> if (l) b.hipL else b.hipR },
         "mountain_climber" to Tracker(Need.SIDE, LEGS + BODY, 142.0, 84.0, Cue.KNEES_HIGH, 260, eachSide = true, rules = listOf(piking)) { b, l -> if (l) b.hipL else b.hipR })
-    private fun curl() = Tracker(Need.ANY, ARMS, 146.0, 66.0, Cue.CURL_FULL, 900, rules = listOf(Rule(Cue.ELBOWS_IN, .4, Need.SIDE) { it.elbowDrift > .38 }, Rule(Cue.STAND_TALL, .2, Need.SIDE) { it.lean > 17 })) { b, _ -> b.elbow }
+    private fun curl() = Tracker(Need.ANY, ARMS, 146.0, 78.0, Cue.CURL_FULL, 900, rules = listOf(Rule(Cue.ELBOWS_IN, .4, Need.SIDE) { it.elbowDrift > .38 }, Rule(Cue.STAND_TALL, .2, Need.SIDE) { it.lean > 17 })) { b, _ -> b.elbow }
     val holds: Map<String, Hold> = mapOf(
         "plank" to Hold(Need.SIDE, ARMS + LEGS, listOf(Rule(Cue.HIPS_UP, .0) { it.sag > .07 }, Rule(Cue.HIPS_DOWN, .0) { it.sag < -.11 })) { it.lean > 58 && it.sag < .16 && it.sag > -.22 },
         "wall_sit" to Hold(Need.SIDE, LEGS + BODY, listOf(Rule(Cue.DEEPER, .0) { it.knee > 112 })) { it.knee in 68.0..128.0 && it.lean < 24 })
