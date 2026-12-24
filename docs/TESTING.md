@@ -10,13 +10,13 @@ The counter was tested with what Google's body-tracking model really sees, not w
 | --- | --- |
 | 24 exercises with full reps, filmed with the 3D person, from the front or the side | every rep counted |
 | Dark gyms, a heavy and a small body, the phone on the floor or on a table (9 films) | 8 counted right; in 1 the tracker did not find the lying person, so nothing was counted |
-| Half reps in 8 exercises | none counted, and the coach says what to change |
+| Half reps (8 films of 7 exercises) | none counted, and the coach gives a hint |
 | Plank and wall sit | held time is right |
 | A video of a real person doing squats | 2 of 2 counted |
 | A photo of a squat, a person dancing, someone marching or talking | no squats counted |
 | An empty room in front of the camera for 20 seconds | nothing counted |
 
-The same body model was then run inside the app on Android 14 with six of these films. It counted all of them right.
+These tests use the "full" version of Google's model. The app ships the faster "lite" version, so that one was run inside the app on Android 14 with six of the films. It counted all of them right.
 
 ## The app on an Android phone
 
@@ -33,7 +33,7 @@ A test uses the app on an Android 14 emulator the way a person would. It taps, t
 | Everything is still there after a restart | passed |
 | Create an account, back up, sign out, wrong password, restore as on a new phone, delete the account (with a test copy of Firebase) | passed |
 | The reminder comes only while the workout is open | passed |
-| The shrunk release app: start, plan, workout, camera | passed |
+| The shrunk release app: plan, workout, camera with body tracker, five fresh starts | passed |
 
 ## Rules and movements
 
