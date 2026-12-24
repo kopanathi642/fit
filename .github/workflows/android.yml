@@ -29,6 +29,10 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon --stacktrace :app:testDebugUnitTest :app:assembleDebug
+      - name: Google's own code checks (lint)
+        run: |
+          R=0; ./gradlew --no-daemon -q :app:lintRelease > /dev/null 2>&1 || R=$?
+          F=$(find app/build -name 'lint-results-release.txt' | head -1); grep -E "(Error|Warning):" "$F" | sed 's/.*fit\/fit\///' | cut -c1-230 | sort | uniq | head -60; tail -1 "$F"; exit $R
       - uses: actions/upload-artifact@v4
         with:
           name: FitX-debug-apk
@@ -99,10 +103,6 @@ jobs:
           chmod +x gradlew
           ./gradlew --no-daemon --stacktrace :app:assembleRelease :app:bundleRelease
           ls -la app/build/outputs/apk/release app/build/outputs/bundle/release
-      - name: Google's own code checks (lint)
-        run: |
-          R=0; ./gradlew --no-daemon -q :app:lintRelease > /dev/null 2>&1 || R=$?
-          F=$(find app/build -name 'lint-results-release.txt' | head -1); grep -E "(Error|Warning):" "$F" | sed 's/.*fit\/fit\///' | cut -c1-230 | sort | uniq | head -60; tail -1 "$F"; exit $R
       - name: Check the libraries for phones with 16 KB memory pages
         run: |
           python3 tools/ci/check_16kb.py app/build/outputs/apk/release/app-release.apk

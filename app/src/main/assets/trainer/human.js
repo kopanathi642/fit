@@ -50,7 +50,6 @@ float beardDeg(vec3 p){ vec3 d=p-vec3(0.,7.42,.30); float ph=degrees(atan(abs(d.
   return min(min(u-th,th-l),lip); }
 `;
 
-let patchId = 0;
 function patch(mat, uniforms, { vert = '', vmain = '', frag = '', color = '', emissive = '', rough = '', normal = '' }) {
   mat.onBeforeCompile = s => {
     Object.assign(s.uniforms, uniforms);
@@ -59,7 +58,8 @@ function patch(mat, uniforms, { vert = '', vmain = '', frag = '', color = '', em
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n' + rough).replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + normal)
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + emissive);
   };
-  const key = 'fitx' + (++patchId); mat.customProgramCacheKey = () => key;
+  // the same drawing program is used for every person on the stage, so a second body appears without a pause
+  const key = 'fitx' + [vert, vmain, frag, color, emissive, rough, normal].join('|').split('').reduce((h, x) => (h * 31 + x.charCodeAt(0)) | 0, 7); mat.customProgramCacheKey = () => key;
   return mat;
 }
 const VERT = `attribute vec3 rpos; attribute vec4 extra; varying vec3 vR; varying float vArm,vAo,vHlt;`;

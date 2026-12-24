@@ -93,13 +93,23 @@ class CameraTest {
 
     @Test fun theRealTrackerCountsEveryRep() {
         val wrong = tracker.filter {
-            it.kind != "half" && it.kind != "other" && it.id in Trackers.reps && it.frames.any { f -> f.second != null }
+            it.kind in setOf("full", "hard") && it.id in Trackers.reps && it.frames.any { f -> f.second != null }
         }.mapNotNull { f ->
             val w = watch(f)
             val want = if (f.id == "high_knees") f.reps * 2 else f.reps
             if (w.reps != want || (w.quality ?: 0) < 80) "${f.name}: ${w.reps} of $want, form ${w.quality}" else null
         }
         assertTrue(wrong.joinToString("\n"), wrong.isEmpty())
+    }
+
+    /** Body points of real people, taken from public test clips (see CREDITS.md). */
+    @Test fun realPeopleAreCountedRight() {
+        fun squats(name: String) = watch(tracker.first { it.name == name }, "squat")
+        val person = squats("person_squats")
+        assertEquals(2, person.reps)
+        assertTrue("form ${person.quality}", (person.quality ?: 0) >= 80)
+        assertEquals("a photo of a squat is not a squat", 0, squats("person_photo").reps)
+        assertEquals("dancing is not squatting", 0, squats("person_dancing").reps)
     }
 
     @Test fun theRealTrackerRefusesHalfReps() {

@@ -1,5 +1,6 @@
 package com.kopanathi.fitx.ui
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -86,7 +87,7 @@ private val fade = Brush.verticalGradient(0f to Color.Transparent, .55f to Color
 
 @Composable fun SignIn(m: Model) {
     val c = LocalContext.current
-    val s = m.state.value
+    val s = remember { m.state.value }
     var make by rememberSaveable { mutableStateOf(s.profile != null) }
     var name by rememberSaveable { mutableStateOf(s.profile?.name ?: "") }
     var email by rememberSaveable { mutableStateOf("") }
@@ -212,7 +213,7 @@ private val dayNames =
 private fun <T> Set<T>.flip(x: T) = if (x in this) this - x else this + x
 
 @Composable fun Setup(m: Model, edit: Boolean) {
-    val old = m.state.value.profile
+    val old = remember { m.state.value.profile }
     var p by remember { mutableStateOf(old ?: Profile()) }
     var step by rememberSaveable { mutableIntStateOf(0) }
     var touchedTarget by remember { mutableStateOf(edit) }
@@ -274,7 +275,7 @@ private fun <T> Set<T>.flip(x: T) = if (x in this) this - x else this + x
                 Glass(pad = 8.dp) { P("Goal, ${kg(p.targetKg)}", Ink.Lime, MaterialTheme.typography.labelMedium) }
             }
         }
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(20.dp)) {
+        Column(Modifier.weight(1f).verticalScroll(remember(step) { ScrollState(0) }).padding(20.dp)) {
             when (step) {
                 0 -> {
                     H("Let's get to know you", MaterialTheme.typography.headlineLarge)

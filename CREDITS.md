@@ -7,6 +7,7 @@
 | Body tracking | [MediaPipe](https://developers.google.com/edge/mediapipe) and its Pose Landmarker Lite model | Apache 2.0 |
 | Rajdhani and Hind Guntur typefaces | [Indian Type Foundry](https://github.com/itfoundry) | SIL Open Font License 1.1 |
 | Symbols | [Material Icons](https://github.com/google/material-design-icons) | Apache 2.0 |
+| Body points of real people in the unit tests (numbers only, no pictures) | Test clips of [tfjs-models](https://github.com/tensorflow/tfjs-models) | Apache 2.0 |
 | Android libraries | AndroidX, Jetpack Compose, CameraX, Room, WorkManager, Kotlin coroutines | Apache 2.0 |
 | Accounts and backup | Firebase Android SDK | Apache 2.0 |
 

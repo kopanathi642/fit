@@ -2,6 +2,7 @@ package com.kopanathi.fitx
 
 import android.content.Intent
 import android.graphics.Bitmap
+import android.os.Build
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
@@ -33,13 +34,23 @@ class Phone {
         device.wait(Until.hasObject(By.pkg(app.packageName)), 20_000)
     }
 
-    fun find(what: BySelector, ms: Long = 15_000): UiObject2 = device.wait(Until.findObject(what), ms) ?: run {
+    /** Looks at the screen again and again. The system's remembered copy is dropped each time, because on a slow test phone it can be out of date. */
+    private fun look(what: BySelector, ms: Long): UiObject2? {
+        val end = System.currentTimeMillis() + ms
+        while (true) {
+            if (Build.VERSION.SDK_INT >= 34) tools.uiAutomation.clearCache()
+            device.findObject(what)?.let { return it }
+            if (System.currentTimeMillis() > end) return null
+            Thread.sleep(250)
+        }
+    }
+
+    fun find(what: BySelector, ms: Long = 20_000): UiObject2 = look(what, ms) ?: run {
         shot("missing")
         throw AssertionError("Never saw $what. On screen: ${words().take(60)}")
     }
 
-    fun has(what: BySelector, ms: Long = 0) =
-        if (ms > 0) device.wait(Until.hasObject(what), ms) == true else device.hasObject(what)
+    fun has(what: BySelector, ms: Long = 0) = look(what, ms) != null
 
     fun tag(id: String): BySelector = By.res(id)
 

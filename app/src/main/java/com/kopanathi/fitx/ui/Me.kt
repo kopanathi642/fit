@@ -6,6 +6,7 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -868,7 +869,7 @@ private val gyms =
         Column(
             Modifier.fillMaxWidth().weight(
                 .9f
-            ).background(Ink.Deep).verticalScroll(rememberScrollState()).padding(16.dp).navigationBarsPadding()
+            ).background(Ink.Deep).verticalScroll(remember(page) { ScrollState(0) }).padding(16.dp).navigationBarsPadding()
         ) {
             when (page) {
                 "Face" -> {
