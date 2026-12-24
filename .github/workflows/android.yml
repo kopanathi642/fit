@@ -32,6 +32,17 @@ jobs:
           chmod +x gradlew
           ./gradlew --no-daemon --stacktrace :app:assembleDebug
 
+      - name: Export the compile classpath (temporary)
+        if: always()
+        run: ./gradlew --no-daemon -q -I .github/classpath.init.gradle :app:dumpClasspath
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dev-classpath
+          path: cpdump
+          retention-days: 3
+
       - uses: actions/upload-artifact@v4
         with:
           name: FitX-debug-apk

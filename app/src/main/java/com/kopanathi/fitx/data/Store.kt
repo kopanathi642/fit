@@ -53,7 +53,8 @@ class Store(private val docs: Docs) {
 
     suspend fun load(owner: String) = lock.withLock { _state.value = read(owner, docs.all(owner)) }
     private fun read(owner: String, all: List<Doc>): State {
-        fun one(kind: String) = all.firstOrNull { it.kind == kind }?.let { Json.map(it.json) }; fun <T> many(kind: String, f: (Map<String, Any?>) -> T) = all.filter { it.kind == kind }.mapNotNull { d -> runCatching { f(Json.map(d.json)) }.getOrNull() }
+        fun one(kind: String) = all.firstOrNull { it.kind == kind }?.let { Json.map(it.json) }
+        fun <T> many(kind: String, f: (Map<String, Any?>) -> T) = all.filter { it.kind == kind }.mapNotNull { d -> runCatching { f(Json.map(d.json)) }.getOrNull() }
         val p = one("profile")?.let(Profile::of)
         return State(true, owner, p, one("look")?.let(Look::of) ?: Look.start(p?.sex == com.kopanathi.fitx.core.Sex.FEMALE), one("settings")?.let(Settings::of) ?: Settings(), many("session", Session::of).sortedBy { it.finishedAt }, many("weigh", Weigh::of).sortedBy { it.date },
             many("schedule", Schedule::of).sortedBy { it.from }, many("plan", Workout::of).associateBy { it.date }, one("run")?.let { runCatching { Run.of(it) }.getOrNull() })
