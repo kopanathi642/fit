@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>FitX trainer</title><style>html,body{margin:0;height:100%;overflow:hidden;background:#0a1122;-webkit-user-select:none;user-select:none}canvas{width:100%;height:100%;display:block;outline:none}</style></head>
+<body><canvas id="c" aria-label="3D trainer"></canvas>
+<script type="module">
+import { Stage, TRAINERS } from './stage.js';
+const send = o => { try { window.FitXHost && window.FitXHost.onEvent(JSON.stringify(o)); } catch (e) {} };
+window.addEventListener('error', e => send({ type: 'error', message: String(e.message) }));
+window.addEventListener('unhandledrejection', e => send({ type: 'error', message: String(e.reason) }));
+let S; const queue = [];
+// One entry point for the app: FitX.run([["gym","lab"],["look",{...}],["play","squat",{speed:1}]])
+const api = {
+  look: l => S.setHuman('main', l), trainer: n => S.setHuman('main', TRAINERS[n] || TRAINERS.arjun), goal: l => S.setHuman('goal', l), dropGoal: () => { S.dropHuman('goal'); S._layout(); S._frame(true); },
+  mode: m => S.setMode(m), gym: (n, o) => S.setGym(n, o || {}), play: (m, o) => S.play(m, o || {}), speed: x => { S.speed = x; }, pause: () => { S.playing = false; }, resume: () => { S.playing = true; }, restart: () => { S.t = 0; S.playing = true; },
+  view: v => S.look(v), highlight: (n, c) => S.highlight(n, c), focus: (r, s) => S.focus(r, s), talk: b => { S.talk = !!b; }, progress: x => S.progress(x)
+};
+window.FitX = { run(list) { if (!S || !S.data) { queue.push(...list); return; } for (const [n, ...a] of list) try { api[n](...a); } catch (e) { send({ type: 'error', message: n + ': ' + e.message }); } } };
+try {
+  S = window.S = new Stage(document.getElementById('c'), send); await S.init(''); if (!window.FITX_TEST) S.start();
+  window.FitX.run(queue.splice(0)); send({ type: 'ready' }); window.READY = true;
+} catch (e) { send({ type: 'error', fatal: true, message: String(e && e.message || e) }); }
+</script></body></html>

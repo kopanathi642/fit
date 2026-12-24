@@ -1,20 +1,11 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
-
-    <style name="Base.Theme.FitX" parent="Theme.MaterialComponents.DayNight.NoActionBar">
-        <item name="colorPrimary">#B4F656</item> <item name="colorPrimaryVariant">#3700B3</item>
-        <item name="colorOnPrimary">#000000</item>
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="night">#060A14</color>
+    <color name="ic_launcher_background">#060A14</color>
+    <style name="Theme.FitX" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/night</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:colorAccent">#B4F656</item>
     </style>
-
-    <style name="Theme.FitX" parent="Base.Theme.FitX"/>
-
-    <style name="RoundedImageStyle">
-        <item name="cornerFamily">rounded</item>
-        <item name="cornerSize">12dp</item>
-    </style>
-
-    <style name="CircleImageStyle">
-        <item name="cornerFamily">rounded</item>
-        <item name="cornerSize">50%</item>
-    </style>
-
 </resources>
