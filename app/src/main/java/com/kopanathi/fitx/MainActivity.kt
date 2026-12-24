@@ -12,11 +12,26 @@ import com.kopanathi.fitx.ui.Model
 
 class MainActivity : ComponentActivity() {
     private val model: Model by viewModels()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge(SystemBarStyle.dark(android.graphics.Color.TRANSPARENT), SystemBarStyle.dark(android.graphics.Color.TRANSPARENT))
+        enableEdgeToEdge(
+            SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+            SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+        )
         setContent { FitxTheme { App(model) } }
     }
-    override fun onStart() { super.onStart(); model.trainer.resume(); model.refreshDay() }
-    override fun onStop() { model.trainer.pause(); model.live.background(); super.onStop() }
+
+    override fun onStart() {
+        super.onStart()
+        model.trainer.resume()
+        model.refreshDay()
+        model.cloud.wake()
+    }
+
+    override fun onStop() {
+        model.trainer.pause()
+        model.live.background()
+        super.onStop()
+    }
 }

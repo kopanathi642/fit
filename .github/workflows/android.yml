@@ -97,8 +97,12 @@ jobs:
       - name: Build the release app and the Play bundle
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon --stacktrace :app:lintRelease :app:assembleRelease :app:bundleRelease
-          ls -la app/build/outputs/apk/release app/build/outputs/bundle/release; grep -E "errors|warnings" app/build/reports/lint-results-release.txt | tail -2; grep -E "^[^ ].*(Error|Warning):" app/build/reports/lint-results-release.txt | sed 's/.*fit\/fit\///' | cut -c1-220 | head -60
+          ./gradlew --no-daemon --stacktrace :app:assembleRelease :app:bundleRelease
+          ls -la app/build/outputs/apk/release app/build/outputs/bundle/release
+      - name: Google's own code checks (lint)
+        run: |
+          ./gradlew --no-daemon -q :app:lintRelease; R=$?
+          F=$(find app/build -name 'lint-results-release.txt' | head -1); grep -E "(Error|Warning):" "$F" | sed 's/.*fit\/fit\///' | cut -c1-230 | sort | uniq | head -60; tail -1 "$F"; exit $R
       - name: Check the libraries for phones with 16 KB memory pages
         run: |
           python3 tools/ci/check_16kb.py app/build/outputs/apk/release/app-release.apk
