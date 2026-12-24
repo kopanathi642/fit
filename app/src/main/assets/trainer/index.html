@@ -8,15 +8,19 @@ const send = o => { try { window.FitXHost && window.FitXHost.onEvent(JSON.string
 window.addEventListener('error', e => send({ type: 'error', message: String(e.message) }));
 window.addEventListener('unhandledrejection', e => send({ type: 'error', message: String(e.reason) }));
 let S; const queue = [];
+// Shaping a body takes a moment on a phone. While someone drags a slider only the newest shape is built, and a body or gym that is already there is kept.
+const next = {}, now = {}; const shape = (id, l) => { const k = JSON.stringify(l); if (k === now[id] && S.humans[id]) delete next[id]; else next[id] = [k, l]; };
+const build = () => { for (const id of ['main', 'goal']) if (next[id]) { const [k, l] = next[id]; delete next[id]; now[id] = k; S.setHuman(id, l); } };
+const noGoal = () => { delete next.goal; delete now.goal; };
 // One entry point for the app: FitX.run([["gym","lab"],["look",{...}],["play","squat",{speed:1}]])
 const api = {
-  look: l => S.setHuman('main', l), trainer: n => S.setHuman('main', TRAINERS[n] || TRAINERS.arjun), goal: l => S.setHuman('goal', l), dropGoal: () => { S.dropHuman('goal'); S._layout(); S._frame(true); },
-  mode: m => S.setMode(m), gym: (n, o) => S.setGym(n, o || {}), play: (m, o) => S.play(m, o || {}), speed: x => { S.speed = x; }, pause: () => { S.playing = false; }, resume: () => { S.playing = true; }, restart: () => { S.t = 0; S.playing = true; },
+  look: l => shape('main', l), trainer: n => shape('main', TRAINERS[n] || TRAINERS.arjun), goal: l => shape('goal', l), dropGoal: () => { noGoal(); S.dropHuman('goal'); S._layout(); S._frame(true); },
+  mode: m => { if (m !== 'compare') noGoal(); S.setMode(m); }, gym: (n, o) => { const k = n + JSON.stringify(o || {}); if (k !== now.gym) { now.gym = k; S.setGym(n, o || {}); } }, play: (m, o) => S.play(m, o || {}), speed: x => { S.speed = x; }, pause: () => { S.playing = false; }, resume: () => { S.playing = true; }, restart: () => { S.t = 0; S.playing = true; },
   view: v => S.look(v), highlight: (n, c) => S.highlight(n, c), focus: (r, s) => S.focus(r, s), talk: b => { S.talk = !!b; }, progress: x => S.progress(x)
 };
 window.FitX = { run(list) { if (!S || !S.data) { queue.push(...list); return; } for (const [n, ...a] of list) try { api[n](...a); } catch (e) { send({ type: 'error', message: n + ': ' + e.message }); } } };
 try {
-  S = window.S = new Stage(document.getElementById('c'), send); await S.init(''); if (!window.FITX_TEST) S.start();
+  S = window.S = new Stage(document.getElementById('c'), send); await S.init(''); const step = S.step.bind(S); S.step = dt => { build(); step(dt); }; if (!window.FITX_TEST) S.start();
   window.FitX.run(queue.splice(0)); send({ type: 'ready' }); window.READY = true;
   const drawn = () => S.main && S.r.info.render.triangles > 5000 ? send({ type: 'drawn' }) : requestAnimationFrame(drawn); requestAnimationFrame(drawn);
 } catch (e) { send({ type: 'error', fatal: true, message: String(e && e.message || e) }); }

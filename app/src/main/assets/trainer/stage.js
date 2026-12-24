@@ -87,7 +87,7 @@ export class Stage {
     if (this.matZ !== undefined) for (const o of this.props.children) if (o.userData.mat) { if (o.userData.z0 === undefined) o.userData.z0 = o.position.z; o.position.z = o.userData.z0 + this.matZ; if (this.matTurn) { } }
   }
   // ---------------------------------------------------------------- camera
-  look(view) { const a = { front: [.32, .07], side: [1.12, .09], back: [Math.PI, .08], left: [-1.12, .09], three: [.7, .1], face: [.25, .03] }[view] || [.35, .1]; this.view.goalAz = a[0]; this.view.goalEl = a[1]; this.view.goalZoom = view === 'face' ? .30 : 1; this.faceView = view === 'face'; this._frame(); }
+  look(view) { const a = { front: [.32, .07], side: [1.12, .09], back: [Math.PI, .08], left: [-1.12, .09], three: [.7, .1], face: [.25, .03] }[view] || [.35, .1]; this.spin = view !== 'face' && (this.mode === 'studio' || this.mode === 'compare') ? .28 : 0; this.view.goalAz = a[0]; this.view.goalEl = a[1]; this.view.goalZoom = view === 'face' ? .30 : 1; this.faceView = view === 'face'; this._frame(); }
   _frame(cut) {
     const h = this.main; if (!h || !h.rig.B) return; const bb = new THREE.Box3(), m = MOVES[this.move], keep = this._snap(h), list = this.mode === 'compare' ? Object.values(this.humans) : [h];
     for (const x of list) for (const q of m.kind === 'cycle' ? [0, .25, .5, .75] : [0, 1]) for (const s of m.alternate ? ['L', 'R'] : ['L']) { x.apply(m.pose(q, x.rig.B, s)); for (const n in x.rig.P) bb.expandByPoint(x.rig.P[n].clone().add(x.group.position)); }

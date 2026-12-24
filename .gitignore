@@ -6,6 +6,7 @@
 /keystore.properties
 *.jks
 *.keystore
+!app/debug.keystore
 .DS_Store
 build
 /captures

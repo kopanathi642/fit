@@ -52,7 +52,7 @@ class WorkoutTest {
                 Phase.DEMO, Phase.PRACTICE -> if (has(tag("ready"), 2000)) runCatching { tap(tag("ready"), 1000) }
                 Phase.WORK -> if (has(tag("enterReps"), 1500)) {
                     if (!early) { early = true; tap(tag("enterReps")); find(tag("saveSet")); while ((find(tag("repCount")).text.toIntOrNull() ?: 0) > 0) find(By.desc("One less")).click(); tap(tag("saveSet")); assertTrue("A set without reps is refused", has(text("Enter how many you did."), 4000)); shot("no_reps"); device.pressBack(); rest(600); assertTrue(state.run?.sets.isNullOrEmpty()) }
-                    rest(17_000); val before = sets(); tap(tag("enterReps")); if (before == 0) shot("enter_reps"); tap(tag("saveSet")); rest(800); assertEquals("One set is saved once", before + 1, maxOf(sets(), before + if (has(tag("finished"))) 1 else 0))
+                    rest(12_000); val before = sets(); tap(tag("enterReps")); if (before == 0) shot("enter_reps"); tap(tag("saveSet")); rest(800); assertEquals("One set is saved once", before + 1, maxOf(sets(), before + if (has(tag("finished"))) 1 else 0))
                 } else rest(1000)
                 else -> rest(500)
             }
@@ -104,6 +104,13 @@ class WorkoutTest {
     private fun cloudDocs(uid: String): List<String> { val project = com.google.firebase.FirebaseApp.getInstance().options.projectId; val c = java.net.URL("http://10.0.2.2:8080/v1/projects/$project/databases/(default)/documents/users/$uid/docs?pageSize=300").openConnection() as java.net.HttpURLConnection
         c.setRequestProperty("Authorization", "Bearer owner"); val t = c.inputStream.bufferedReader().readText(); return Regex("/docs/([^\"/]+)\"").findAll(t).map { it.groupValues[1] }.distinct().toList() }
 
+    @Test fun g_the_reminder_only_comes_while_the_work_is_open(): Unit = with(phone) {
+        val today = LocalDate.now(); val center = app.getSystemService(android.app.NotificationManager::class.java); device.executeShellCommand("pm grant ${app.packageName} android.permission.POST_NOTIFICATIONS"); center.cancelAll()
+        fun remind() { val w = androidx.work.OneTimeWorkRequestBuilder<com.kopanathi.fitx.notify.ReminderWork>().build(); val wm = androidx.work.WorkManager.getInstance(app); wm.enqueue(w); val end = System.currentTimeMillis() + 20_000; while (System.currentTimeMillis() < end && wm.getWorkInfoById(w.id).get()?.state?.isFinished != true) rest(300); rest(1500) }
+        runBlocking { app.loaded(); app.store.load("local"); app.store.wipe("local"); app.store.profile(com.kopanathi.fitx.core.Profile(name = "Kumar", days = setOf(today.dayOfWeek)), today.toString()); app.store.settings { it.copy(remind = true) } }; remind(); assertEquals(1, center.activeNotifications.size); device.openNotification(); rest(1500); shot("reminder"); device.pressBack(); center.cancelAll()
+        runBlocking { app.store.finish(com.kopanathi.fitx.core.Session(id = today.toString(), date = today.toString(), assigned = true, title = "Test", sets = listOf(com.kopanathi.fitx.core.SetLog("squat", 1, 8, 8, Source.MANUAL, 20)), plannedSets = 1, activeSeconds = 60, complete = true, effort = null, pain = emptySet(), finishedAt = System.currentTimeMillis(), planned = listOf("squat"))) }; remind(); assertEquals("No reminder after the workout", 0, center.activeNotifications.size)
+        runBlocking { app.store.settings { it.copy(remind = false) } }
+    }
     private fun sets() = state.run?.sets?.size ?: state.sessions.lastOrNull()?.sets?.size ?: 0
     private fun current(): Phase? = state.run?.phase
 }

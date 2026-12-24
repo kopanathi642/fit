@@ -39,7 +39,7 @@ class Speaker(private val app: Context) {
     }
     /** `now` replaces whatever is being said. Otherwise the line waits its turn. */
     fun say(text: String, now: Boolean = true) {
-        if (s.silent || text.isBlank()) return; val t = tts; if (t == null || !ready) { first = text to now; return }; hold(); n++
+        if (s.silent || text.isBlank() || _missing.value == s.lang) return; val t = tts; if (t == null || !ready) { first = text to now; return }; hold(); n++
         t.speak(text, if (now) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD, Bundle().apply { putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, s.volume.toFloat()) }, "f$n")
     }
     fun hush() { first = null; tts?.stop(); _talking.value = false; release() }

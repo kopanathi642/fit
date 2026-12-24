@@ -34,7 +34,7 @@ import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.LocalTime
 
-sealed class Route { data object Welcome : Route(); data object SignIn : Route(); data class Setup(val edit: Boolean = false) : Route(); data object Main : Route(); data class Detail(val id: String) : Route(); data object Muscles : Route(); data object TodayPlan : Route(); data class LiveScreen(val video: Boolean) : Route(); data object Studio : Route(); data object VoiceSettings : Route(); data object Privacy : Route(); data object History : Route() }
+sealed class Route { data object Welcome : Route(); data object SignIn : Route(); data class Setup(val edit: Boolean = false) : Route(); data object Main : Route(); data class Detail(val id: String) : Route(); data object Muscles : Route(); data object TodayPlan : Route(); data class LiveScreen(val video: Boolean) : Route(); data object Studio : Route(); data object VoiceSettings : Route(); data object Privacy : Route(); data object Policy : Route(); data object History : Route() }
 enum class Tab(val label: String, val icon: androidx.compose.ui.graphics.vector.ImageVector) { HOME("Home", Icons.Home), TRAIN("Training", Icons.Dumbbell), PROGRESS("Progress", Icons.Chart), PROFILE("Profile", Icons.Person) }
 
 class Model(app: Application) : AndroidViewModel(app) {

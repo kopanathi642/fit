@@ -27,10 +27,14 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // The "Web client ID" from Firebase > Authentication > Google. Google sign-in stays hidden until it is set.
         buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"${providers.gradleProperty("fitx.googleWebClientId").getOrElse("")}\"")
+        buildConfigField("String", "CONTACT_NAME", "\"${providers.gradleProperty("fitx.contactName").getOrElse("").trim()}\"")
+        buildConfigField("String", "CONTACT_EMAIL", "\"${providers.gradleProperty("fitx.contactEmail").getOrElse("").trim()}\"")
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
     }
 
     signingConfigs {
+        // A shared test key, so every test build can be installed over the last one. It is not a secret and Google Play does not accept it.
+        getByName("debug") { storeFile = file("debug.keystore"); storePassword = "android"; keyAlias = "androiddebugkey"; keyPassword = "android" }
         if (signing.containsKey("storeFile")) create("release") {
             storeFile = rootProject.file(signing.getProperty("storeFile"))
             storePassword = signing.getProperty("storePassword")
@@ -46,7 +50,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = signingConfigs.findByName("release")
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
     }
 

@@ -85,7 +85,7 @@ import kotlin.math.max
         // the person on the left, the trainer on the right
         Row(Modifier.fillMaxWidth().weight(1f).padding(horizontal = 8.dp), Arrangement.spacedBy(6.dp)) {
             if (cam) CameraPane(m, s, ui, allowed, { allowed = it }, Modifier.weight(1f).fillMaxHeight())
-            Box(Modifier.weight(if (cam) 1f else 2f).fillMaxHeight().clip(Cut)) { TrainerView(m.trainer, Modifier.fillMaxSize(), listOf(s.settings.gym, s.settings.trainer)) { run(m.gym(s.settings), listOf("mode", "coach"), m.who(s)) }; Angles(m, Modifier.align(Alignment.TopEnd).padding(6.dp))
+            Box(Modifier.weight(if (cam) 1f else 2f).fillMaxHeight().clip(Cut)) { TrainerView(m.trainer, Modifier.fillMaxSize(), listOf(s.settings.gym, s.settings.trainer)) { run(m.gym(s.settings), listOf("mode", "coach"), m.who(s)) }; if (run.phase !in setOf(Phase.CAMERA, Phase.REST)) Angles(m, run.item?.id, Modifier.align(Alignment.TopEnd).padding(6.dp))
                 if (!cam && run.phase in setOf(Phase.WORK, Phase.DEMO)) run.item?.let { i -> Glass(Modifier.align(Alignment.BottomCenter).padding(10.dp), pad = 10.dp) { P(i.ex.steps[(run.clock / 5) % i.ex.steps.size], Ink.Ice, align = TextAlign.Center) } } }
             if (wide) Column(Modifier.width(300.dp).fillMaxHeight().verticalScroll(rememberScrollState())) { Panel(m, ui, run, allowed) { typing = true } }
         }
@@ -102,14 +102,17 @@ import kotlin.math.max
 private fun title(r: Run) = when (r.phase) { Phase.CAMERA -> "Set up your camera"; Phase.REST -> "Rest"; else -> r.item?.ex?.name ?: "Workout" }
 private fun under(r: Run): String { val i = r.item; return when (r.phase) { Phase.CAMERA -> "Stand your phone up, about 2 metres away"; Phase.WARM -> "Warm-up ${r.at + 1} of ${r.workout.warm.size}"; Phase.COOL -> "Cool-down ${r.at + 1} of ${r.workout.cool.size}"; Phase.REST -> "Next: ${i?.ex?.name?.lowercase()}, set ${r.set} of ${i?.sets}"; Phase.DEMO -> "Watch the movement"; Phase.PRACTICE -> "One practice rep"; else -> "Set ${r.set} of ${i?.sets}" } }
 
-@Composable private fun Angles(m: Model, modifier: Modifier) { var n by remember { mutableIntStateOf(0) }; val v = listOf("side", "front", "back"); Tap(Icons.Turn, "Change the viewing angle", modifier.size(40.dp)) { m.trainer.run(listOf("view", v[n % 3])); n++ } }
+/** Look at the trainer from another side, again from the start, or slower. */
+@Composable private fun Angles(m: Model, item: String?, modifier: Modifier) = Column(modifier, Arrangement.spacedBy(6.dp)) { var n by remember { mutableIntStateOf(0) }; var slow by remember(item) { mutableStateOf(false) }; val v = listOf("side", "front", "back")
+    Tap(Icons.Turn, "Change the viewing angle", Modifier.size(40.dp)) { m.trainer.run(listOf("view", v[n % 3])); n++ }; Tap(Icons.Replay, "Show the movement again", Modifier.size(40.dp)) { m.trainer.run(listOf("restart")) }
+    Tap(Icons.Slow, if (slow) "Normal speed" else "Slow motion", Modifier.size(40.dp), if (slow) Ink.Night else Ink.Ice, if (slow) Ink.Lime else Ink.Glass) { slow = !slow; m.trainer.run(listOf("speed", if (slow) .4 else 1.0)) } }
 
 @Composable private fun CameraPane(m: Model, s: State, ui: LiveUi, ok: Boolean, onAnswer: (Boolean) -> Unit, modifier: Modifier) {
     val c = LocalContext.current; val owner = LocalLifecycleOwner.current; val body by m.live.body.collectAsState(); var refused by remember { mutableStateOf(false) }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { onAnswer(it); refused = !it; m.settings { x -> x.copy(cameraNoticeSeen = true) } }
     Box(modifier.clip(CutSmall).background(Ink.Deep)) {
         if (!ok) Column(Modifier.align(Alignment.Center).padding(14.dp).verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
-            H("Let your coach see you", MaterialTheme.typography.titleMedium, align = TextAlign.Center); Gap(6); P("The camera counts reps and checks your movement. Pictures are read on this phone, then thrown away. Nothing is recorded or sent.", style = MaterialTheme.typography.bodySmall, align = TextAlign.Center); Gap(12)
+            H("Let your coach see you", MaterialTheme.typography.titleMedium, align = TextAlign.Center); Gap(6); P("The camera counts reps and checks your movement. Pictures are read on this phone, then thrown away. Google's tracker may send technical numbers, never pictures.", style = MaterialTheme.typography.bodySmall, align = TextAlign.Center); Gap(12)
             Go(if (refused) "Open settings" else "Turn on camera", Modifier.testTag("allowCamera"), color = Ink.Cyan) { if (refused) c.startActivity(android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.fromParts("package", c.packageName, null))) else ask.launch(Manifest.permission.CAMERA) }; Gap(8); Quiet("Train without it", Modifier.testTag("noCamera")) { m.live.withoutCamera() } }
         else {
             val view = remember { PreviewView(c).apply { implementationMode = PreviewView.ImplementationMode.COMPATIBLE; scaleType = PreviewView.ScaleType.FILL_CENTER } }; val front = s.settings.frontCamera

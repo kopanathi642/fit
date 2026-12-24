@@ -2,7 +2,7 @@
 import base64, glob, io, os, sys
 from PIL import Image, ImageDraw
 
-files = sorted(glob.glob(os.path.join(sys.argv[1], "*.jpg"))); cols, wide = 6, 300
+files = sorted(glob.glob(os.path.join(sys.argv[1], "*.jpg")) + glob.glob(os.path.join(sys.argv[1], "*.png"))); cols, wide = 6, 300
 for n in range(0, len(files), cols * 2):
     part = files[n:n + cols * 2]; pics = [Image.open(f).convert("RGB") for f in part]; high = max(p.height * wide // p.width for p in pics) + 22
     sheet = Image.new("RGB", (cols * wide, high * ((len(part) + cols - 1) // cols)), "white"); draw = ImageDraw.Draw(sheet)

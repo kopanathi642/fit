@@ -57,7 +57,7 @@ import kotlinx.coroutines.delay
             BackHandler(m.stack.size > 1 || m.tab != Tab.HOME) { if (!m.back()) m.tab = Tab.HOME }
             when (route) {
                 Route.Welcome -> Welcome(m); Route.SignIn -> SignIn(m); is Route.Setup -> Setup(m, route.edit); Route.Main -> Main(m, s); is Route.Detail -> Detail(m, s, route.id); Route.Muscles -> Muscles(m); Route.TodayPlan -> TodayPlan(m, s); is Route.LiveScreen -> LiveScreen(m, s)
-                Route.Studio -> Studio(m, s); Route.VoiceSettings -> VoiceScreen(m, s); Route.Privacy -> Privacy(m, s); Route.History -> NowAndGoal(m, s)
+                Route.Studio -> Studio(m, s); Route.VoiceSettings -> VoiceScreen(m, s); Route.Privacy -> Privacy(m, s); Route.Policy -> Policy(m); Route.History -> NowAndGoal(m, s)
             }
         }
         if (m.coachOpen && s.profile != null) CoachSheet(m, s)

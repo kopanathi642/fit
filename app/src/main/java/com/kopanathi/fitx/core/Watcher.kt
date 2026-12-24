@@ -23,7 +23,7 @@ class Watcher(val exercise: String) {
     private val tr = Trackers.reps[exercise]; private val ho = Trackers.holds[exercise]; val need = tr?.need ?: ho?.need ?: Need.ANY
     private class Side { val f = Smooth(); var low = false; var armed = false; var max = 0.0; var since = 0L; var lowAt = 0L; var cues = HashSet<Cue>() }
     private val sides = if (tr?.eachSide == true) listOf(Side(), Side()) else listOf(Side())
-    var reps = 0; private set; var holdMs = 0L; private set; private var last = 0L; private var goodSince = 0L; private var lostSince = 0L; private val badSince = HashMap<Cue, Long>(); private val saidAt = HashMap<Cue, Long>(); private var anyAt = -99_999L; private var lastCue: Cue? = null; private var lastCueAt = 0L
+    var reps = 0; private set; var holdMs = 0L; private set; private var last = 0L; private var goodSince = 0L; private var lostSince = 0L; private var awaySince = 0L; private val badSince = HashMap<Cue, Long>(); private val saidAt = HashMap<Cue, Long>(); private var anyAt = -99_999L; private var lastCue: Cue? = null; private var lastCueAt = 0L
     private val scores = ArrayList<Int>(); private val holdSmooth = Smooth(); var judged = 0; private set; private var badFrames = 0; private var setup = Setup.NOBODY; private var setupVote = 0; private var pendingSetup = Setup.NOBODY
     /** Null until something was really measured. */
     val quality: Int? get() = if (ho != null) (if (judged < 20) null else (100 - badFrames * 100.0 / judged).roundToInt().coerceIn(0, 100)) else scores.takeIf { it.isNotEmpty() }?.average()?.roundToInt()
@@ -60,7 +60,8 @@ class Watcher(val exercise: String) {
     private fun say(c: Cue?, now: Long): Cue? { if (c == null || now - anyAt < 4000 || now - (saidAt[c] ?: -99_999L) < 9000) return null; anyAt = now; saidAt[c] = now; lastCue = c; lastCueAt = now; return c }
 
     private fun rep(b: Body, now: Long): View {
-        val t = tr!!; var newRep = false; var partial = false; var cue: Cue? = null; var fixed: Cue? = null; var depth = 0.0
+        val t = tr!!; if (!t.place(b)) { if (awaySince == 0L) awaySince = now; if (now - awaySince > 400) sides.forEach { it.armed = false; it.low = false; it.max = 0.0; it.cues.clear() }; return View(Setup.GOOD, reps, 0, 0.0, null, null, false, false, quality, true) }
+        awaySince = 0L; var newRep = false; var partial = false; var cue: Cue? = null; var fixed: Cue? = null; var depth = 0.0
         for ((i, s) in sides.withIndex()) {
             val q = (s.f.add(t.signal(b, i == 0), now) - t.start) / (t.end - t.start); depth = maxOf(depth, q); cue = cue ?: rules(b, t.rules, q, now, s.cues)
             if (!s.armed) { if (q < .22) { s.armed = true; s.max = 0.0; s.since = now; s.cues.clear() }; continue }        // must first be seen at the start position

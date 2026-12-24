@@ -37,6 +37,9 @@
             </intent-filter>
         </activity>
 
+        <!-- the 3D trainer page never reports anything to Google -->
+        <meta-data android:name="android.webkit.WebView.MetricsOptOut" android:value="true" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.files"
