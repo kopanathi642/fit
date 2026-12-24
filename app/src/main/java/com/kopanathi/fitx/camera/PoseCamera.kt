@@ -114,22 +114,30 @@ class PoseCamera(
     private val onProblem: (String) -> Unit
 ) {
     private var pool: ExecutorService? = null
-    private var finder: PoseFinder? = null
     private var provider: ProcessCameraProvider? = null
+    private val notes = app.getSharedPreferences("camera", Context.MODE_PRIVATE)
+
+    // made, used and closed on the camera thread only
+    @Volatile private var finder: PoseFinder? = null
 
     @Volatile private var alive = false
     private var lastMs = 0L
+    private var usedGpu = false
 
     fun start(owner: LifecycleOwner, view: PreviewView, front: Boolean) {
         alive = true
         val pool = pool ?: Executors.newSingleThreadExecutor().also { pool = it }
         pool.execute {
             if (finder == null && alive) {
-                val f =
-                    PoseFinder(app, RunningMode.LIVE_STREAM, { r, w, h ->
-                        if (alive) onBody(PoseFinder.body(r, w, h, r.timestampMs()), r.timestampMs())
-                    }, { if (alive) onProblem(it) })
-                if (f.open(gpu = true)) finder = f
+                // A few phones have a faulty graphics driver that closes the whole app. After two sudden ends in a row, use the processor.
+                val suddenEnds = notes.getInt(GPU_ENDS, 0)
+                val gpu = suddenEnds < 2
+                if (gpu) notes.edit().putInt(GPU_ENDS, suddenEnds + 1).commit()
+                val f = PoseFinder(app, RunningMode.LIVE_STREAM, { r, w, h ->
+                    if (alive) onBody(PoseFinder.body(r, w, h, r.timestampMs()), r.timestampMs())
+                }, { if (alive) onProblem(it) })
+                if (f.open(gpu)) finder = f
+                usedGpu = gpu
             }
         }
         val future = ProcessCameraProvider.getInstance(app)
@@ -197,11 +205,16 @@ class PoseCamera(
     fun stop() {
         alive = false
         runCatching { provider?.unbindAll() }
-        val p = pool
+        pool?.execute {
+            finder?.close()
+            finder = null
+            if (usedGpu) notes.edit().remove(GPU_ENDS).apply()
+        }
+        pool?.shutdown()
         pool = null
-        val f = finder
-        finder = null
-        p?.execute { f?.close() }
-        p?.shutdown()
+    }
+
+    private companion object {
+        const val GPU_ENDS = "sudden_ends_with_gpu"
     }
 }
