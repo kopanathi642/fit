@@ -20,7 +20,7 @@ class FitxApp : Application() {
 
     override fun onCreate() {
         super.onCreate(); Reminders.channel(this); store.onChange = { cloud.soon() }
-        scope.launch { store.load(cloud.owner); if (cloud.account.value != null) cloud.soon() }
+        scope.launch { val me = cloud.owner; if (me != Store.LOCAL) store.adopt(Store.LOCAL, me); store.load(me); if (cloud.account.value != null) cloud.soon() }
     }
     suspend fun loaded(): State = store.state.first { it.ready }
 }

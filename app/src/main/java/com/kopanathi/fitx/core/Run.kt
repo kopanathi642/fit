@@ -8,7 +8,9 @@ enum class Phase { READY, CAMERA, WARM, DEMO, PRACTICE, WORK, REST, COOL, DONE }
  */
 data class Run(
     val workout: Workout, val phase: Phase = Phase.READY, val at: Int = 0, val set: Int = 1, val sets: List<SetLog> = emptyList(), val clock: Int = 0, val active: Int = 0,
-    val paused: Boolean = false, val camera: Boolean = true, val skipped: Set<String> = emptySet(), val shown: Set<String> = emptySet()
+    val paused: Boolean = false, val camera: Boolean = true, val skipped: Set<String> = emptySet(), val shown: Set<String> = emptySet(),
+    /** The exercise to go to once the camera is set up. */
+    val jump: String? = null
 ) {
     val item: Item? get() = when (phase) { Phase.WARM -> workout.warm.getOrNull(at); Phase.COOL -> workout.cool.getOrNull(at); Phase.DEMO, Phase.PRACTICE, Phase.WORK, Phase.REST -> workout.main.getOrNull(at); else -> null }
     val done get() = sets.size; val total get() = workout.sets
@@ -22,9 +24,15 @@ data class Run(
     private fun toCool() = if (workout.cool.isEmpty()) copy(phase = Phase.DONE, clock = 0) else copy(phase = Phase.COOL, at = 0, clock = workout.cool[0].target)
 
     fun begin(withCamera: Boolean) = copy(camera = withCamera, paused = false).let { if (withCamera) it.copy(phase = Phase.CAMERA, clock = 0) else it.toWarm() }
-    fun cameraReady() = if (phase == Phase.CAMERA) toWarm() else this
+    private fun afterCamera(): Run { val a = copy(jump = null); return jump?.let(a::jumpTo)?.takeIf { it.phase != Phase.CAMERA } ?: a.toWarm() }
+    fun cameraReady() = if (phase == Phase.CAMERA) afterCamera() else this
+    /** Goes back to where the person stopped. With the camera on, they are asked to step into the picture first. */
+    fun resume(withCamera: Boolean, to: String? = null): Run {
+        val a = copy(camera = withCamera, paused = false, jump = null); val main = phase in setOf(Phase.DEMO, Phase.PRACTICE, Phase.WORK, Phase.REST)
+        return when { phase == Phase.COOL && to == null -> a; withCamera -> a.copy(phase = Phase.CAMERA, clock = 0, jump = to ?: if (main) item?.id else null); to != null -> a.jumpTo(to); phase == Phase.READY || phase == Phase.CAMERA -> a.toWarm(); else -> a }
+    }
     /** Carry on without the camera. Reps are then typed in. */
-    fun withoutCamera() = copy(camera = false).let { if (phase == Phase.CAMERA) it.toWarm() else it }
+    fun withoutCamera() = copy(camera = false).let { if (phase == Phase.CAMERA) it.afterCamera() else it }
     fun withCamera() = copy(camera = true)
     fun jumpTo(id: String): Run { val i = workout.main.indexOfFirst { it.id == id }; if (i < 0) return this; val n = (1..workout.main[i].sets).firstOrNull { !finished(id, it) } ?: return this; return copy(phase = Phase.DEMO, at = i, set = n, clock = DEMO_SECONDS, skipped = skipped - id, shown = shown + id, paused = false) }
 
@@ -45,7 +53,7 @@ data class Run(
     fun startSet() = copy(phase = Phase.WORK, clock = 0)
     /** Skip what is on screen now: a demo, a rest, or one warm-up or cool-down move. */
     fun next(): Run = when (phase) { Phase.WARM -> if (at + 1 < workout.warm.size) copy(at = at + 1, clock = workout.warm[at + 1].target) else toWork(); Phase.COOL -> if (at + 1 < workout.cool.size) copy(at = at + 1, clock = workout.cool[at + 1].target) else copy(phase = Phase.DONE, clock = 0)
-        Phase.DEMO -> afterDemo(); Phase.PRACTICE -> startSet(); Phase.REST -> toWork(); Phase.CAMERA -> toWarm(); else -> this }
+        Phase.DEMO -> afterDemo(); Phase.PRACTICE -> startSet(); Phase.REST -> toWork(); Phase.CAMERA -> afterCamera(); else -> this }
     fun moreRest(s: Int = 15) = if (phase == Phase.REST) copy(clock = clock + s) else this
     fun pause(p: Boolean) = copy(paused = p)
 

@@ -32,6 +32,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -39,6 +40,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -49,9 +51,9 @@ import com.kopanathi.fitx.core.Planner
 import com.kopanathi.fitx.data.State
 import kotlinx.coroutines.delay
 
-@Composable fun App(m: Model) {
+@OptIn(ExperimentalComposeUiApi::class) @Composable fun App(m: Model) {
     val s by m.state.collectAsState(); val route = m.stack.lastOrNull()
-    Box(Modifier.fillMaxSize().background(Ink.Night)) {
+    Box(Modifier.fillMaxSize().background(Ink.Night).semantics { testTagsAsResourceId = true }) {
         if (!s.ready || route == null) Loading() else {
             BackHandler(m.stack.size > 1 || m.tab != Tab.HOME) { if (!m.back()) m.tab = Tab.HOME }
             when (route) {
@@ -70,8 +72,8 @@ import kotlinx.coroutines.delay
     Row(Modifier.fillMaxWidth().background(Ink.Deep).navigationBarsPadding(), Arrangement.SpaceAround) { Tab.values().forEach { t -> val on = m.tab == t; Column(Modifier.weight(1f).clickable(role = Role.Tab) { m.tab = t }.semantics { selected = on }.testTag("tab_${t.name}").heightIn(min = 60.dp).padding(vertical = 8.dp), Arrangement.Center, Alignment.CenterHorizontally) { Icon(t.icon, null, Modifier.size(24.dp), if (on) Ink.Lime else Ink.Dim); Gap(3); P(t.label, if (on) Ink.Lime else Ink.Dim, MaterialTheme.typography.labelSmall) } } }
 }
 
-@Composable fun Sheet(close: () -> Unit, content: @Composable ColumnScope.() -> Unit) = Dialog(close, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-    Box(Modifier.fillMaxSize().clickable(remember { MutableInteractionSource() }, null, onClick = close), Alignment.BottomCenter) { Column(Modifier.fillMaxWidth().clickable(remember { MutableInteractionSource() }, null) {}.clip(CutCornerShape(topEnd = 28.dp)).background(Ink.Deep).imePadding().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(20.dp), content = content) } }
+@OptIn(ExperimentalComposeUiApi::class) @Composable fun Sheet(close: () -> Unit, content: @Composable ColumnScope.() -> Unit) = Dialog(close, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+    Box(Modifier.fillMaxSize().semantics { testTagsAsResourceId = true }.clickable(remember { MutableInteractionSource() }, null, onClick = close), Alignment.BottomCenter) { Column(Modifier.fillMaxWidth().clickable(remember { MutableInteractionSource() }, null) {}.clip(CutCornerShape(topEnd = 28.dp)).background(Ink.Deep).imePadding().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(20.dp), content = content) } }
 
 /** Answers come from this person's own plan and history, and most of them change something real. */
 @Composable private fun CoachSheet(m: Model, s: State) {

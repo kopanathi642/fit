@@ -57,7 +57,7 @@ class Store(private val docs: Docs) {
         fun <T> many(kind: String, f: (Map<String, Any?>) -> T) = all.filter { it.kind == kind }.mapNotNull { d -> runCatching { f(Json.map(d.json)) }.getOrNull() }
         val p = one("profile")?.let(Profile::of)
         return State(true, owner, p, one("look")?.let(Look::of) ?: Look.start(p?.sex == com.kopanathi.fitx.core.Sex.FEMALE), one("settings")?.let(Settings::of) ?: Settings(), many("session", Session::of).sortedBy { it.finishedAt }, many("weigh", Weigh::of).sortedBy { it.date },
-            many("schedule", Schedule::of).sortedBy { it.from }, many("plan", Workout::of).associateBy { it.date }, one("run")?.let { runCatching { Run.of(it) }.getOrNull() })
+            many("schedule", Schedule::of).sortedBy { it.from }, many("plan", Workout::of).associateBy(::planKey), one("run")?.let { runCatching { Run.of(it) }.getOrNull() })
     }
     private suspend fun save(kind: String, id: String, map: Map<String, Any?>, sync: Boolean = true) { docs.put(Doc(_state.value.owner, kind, id, Json.write(map), System.currentTimeMillis(), sync)); if (sync) onChange() }
 
@@ -70,15 +70,17 @@ class Store(private val docs: Docs) {
     suspend fun settings(f: (Settings) -> Settings) = lock.withLock { val s = f(_state.value.settings); save("settings", "me", s.toMap()); _state.value = _state.value.copy(settings = s) }
     suspend fun weigh(w: Weigh) = lock.withLock { save("weigh", w.date, w.toMap()); _state.value = _state.value.copy(weights = (_state.value.weights.filter { it.date != w.date } + w).sortedBy { it.date }) }
     /** The plan for a day is fixed once shown, so it stays the same until the person changes something. */
-    suspend fun plan(w: Workout) = lock.withLock { save("plan", w.date, w.toMap(), sync = false); _state.value = _state.value.copy(plans = _state.value.plans + (w.date to w)) }
+    suspend fun plan(w: Workout) = lock.withLock { save("plan", planKey(w), w.toMap(), sync = false); _state.value = _state.value.copy(plans = _state.value.plans + (planKey(w) to w)) }
     suspend fun run(r: Run?) = lock.withLock { if (r == null) docs.put(Doc(_state.value.owner, "run", "now", "{}", System.currentTimeMillis(), dirty = false, deleted = true)) else save("run", "now", r.toMap(), sync = false); _state.value = _state.value.copy(run = r) }
-    /** A finished workout is saved once. Saving the same workout again changes nothing. */
-    suspend fun finish(s: Session): Boolean = lock.withLock { val have = _state.value.sessions.firstOrNull { it.id == s.id }; if (have != null && have.complete) return@withLock false; save("session", s.id, s.toMap()); _state.value = _state.value.copy(sessions = (_state.value.sessions.filter { it.id != s.id } + s).sortedBy { it.finishedAt }); true }
+    /** One entry per workout. Saving it again can only add sets or time, so a reward is never given twice. */
+    suspend fun finish(s: Session): Boolean = lock.withLock { val have = _state.value.sessions.firstOrNull { it.id == s.id }; if (have != null && (have.sets.size > s.sets.size || have.sets.size == s.sets.size && have.activeSeconds >= s.activeSeconds)) return@withLock false; save("session", s.id, s.toMap()); _state.value = _state.value.copy(sessions = (_state.value.sessions.filter { it.id != s.id } + s).sortedBy { it.finishedAt }); true }
+    /** A workout left open on an earlier day, or an extra one that was cut off, goes into the history with the sets that were done. */
+    suspend fun tidy(today: String) { val r = _state.value.run ?: return; if (r.workout.assigned && r.workout.date == today) return; val now = System.currentTimeMillis(); if (r.sets.isNotEmpty()) finish(r.session(null, emptySet(), now, "extra-$now")); run(null) }
     suspend fun rate(id: String, f: (Session) -> Session) = lock.withLock { val s = _state.value.sessions.firstOrNull { it.id == id } ?: return@withLock; val n = f(s); save("session", id, n.toMap()); _state.value = _state.value.copy(sessions = _state.value.sessions.map { if (it.id == id) n else it }) }
     suspend fun wipe(owner: String) = lock.withLock { docs.wipe(owner); if (_state.value.owner == owner) _state.value = State(true, owner) }
 
     /** Moves what someone did before signing in into their account. Data already in the account wins. */
     suspend fun adopt(from: String, to: String) = lock.withLock { val mine = docs.all(from); if (mine.isEmpty()) return@withLock; val have = docs.all(to).map { it.kind to it.id }.toSet(); docs.putAll(mine.filter { (it.kind to it.id) !in have }.map { it.copy(owner = to, dirty = it.kind !in LOCAL_ONLY) }); docs.wipe(from) }
     suspend fun export(): String { val s = _state.value; return Json.write(mapOf("app" to "FitX", "profile" to s.profile?.toMap(), "character" to s.look.toMap(), "settings" to s.settings.toMap(), "workouts" to s.sessions.map { it.toMap() }, "measurements" to s.weights.map { it.toMap() }, "schedule" to s.schedule.map { it.toMap() })) }
-    companion object { const val LOCAL = "local"; val LOCAL_ONLY = setOf("run", "plan") }
+    companion object { const val LOCAL = "local"; val LOCAL_ONLY = setOf("run", "plan"); fun planKey(w: Workout) = if (w.assigned) w.date else "${w.date}-extra" }
 }

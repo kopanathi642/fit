@@ -47,7 +47,9 @@ class Live(private val scope: CoroutineScope, private val store: Store, private 
     private val _ui = MutableStateFlow(LiveUi()); val ui: StateFlow<LiveUi> = _ui.asStateFlow(); private val _body = MutableStateFlow<Body?>(null); val body: StateFlow<Body?> = _body.asStateFlow()
     private var clock: Job? = null; private var watcher: Watcher? = null; private val coach = Coach(); private var settings = Settings(); private var seenFor = 0L; private var lastSeen = 0L; private var lostSince = 0L; private var saidLost = false; private var lastSetup = Setup.GOOD; private var setupSaidAt = 0L; private var slowUntil = 0L; private var switched = false; private var cameraOn = false; private var lastRepAt = 0L
 
-    init { scope.launch { speaker.talking.collect { trainer.run(listOf("talk", it)) } } }
+    init { scope.launch { speaker.talking.collect { trainer.run(listOf("talk", it)) } }; trainer.onFresh = { show() } }
+    /** Puts the current movement back on a trainer page that had to be loaded again. */
+    private fun show() { val r = run ?: return; val i = r.item; if (i == null || r.phase == Phase.REST) trainer.run(listOf("play", "ready", emptyMap<String, Any>())) else play(i.id, if (r.phase in setOf(Phase.WARM, Phase.COOL)) emptyList() else i.ex.primary) }
     fun setup(s: Settings, name: String) { settings = s; coach.lang = s.lang; coach.name = name.trim().substringBefore(' '); speaker.setup(s) }
     private val run get() = _ui.value.run
     private fun name(i: Item?) = i?.ex?.name?.lowercase() ?: ""
@@ -55,11 +57,17 @@ class Live(private val scope: CoroutineScope, private val store: Store, private 
     // ------------------------------------------------------------ starting and stopping
     fun begin(w: Workout, camera: Boolean, video: Boolean = false, hour: Int) { val r = Run(w); _ui.value = LiveUi(run = r, video = video); say(coach.hello(hour), Tone.INFO); set(r.begin(camera && !video), greet = true); tick() }
     /** Picks up a workout where it stopped, in either training mode, with every finished set kept. */
-    fun resume(r: Run, camera: Boolean, video: Boolean, jump: String? = null) { val a = r.copy(camera = camera && !video, paused = false); val b = jump?.let { a.jumpTo(it) } ?: if (a.phase == Phase.READY) a.begin(a.camera) else a; _ui.value = LiveUi(run = b, video = video); set(b, force = true); tick() }
+    fun resume(r: Run, camera: Boolean, video: Boolean, jump: String? = null) { val b = r.resume(camera && !video, jump); _ui.value = LiveUi(run = b, video = video); set(b, force = true); tick() }
     fun toCoach(id: String?) { val r = run ?: return; speaker.hush(); resume(r, camera = true, video = false, jump = id) }
     fun toVideo() { val r = run ?: return; speaker.hush(); _ui.update { it.copy(video = true) }; set(r.withoutCamera(), force = true) }
     private fun tick() { clock?.cancel(); clock = scope.launch { while (isActive) { delay(1000); onSecond() } } }
-    fun leave() { clock?.cancel(); speaker.hush(); watcher = null; _body.value = null; val r = run; scope.launch { store.run(if (r == null || r.phase == Phase.DONE || (r.sets.isEmpty() && r.active < 20)) null else r.copy(paused = true)) }; _ui.value = LiveUi() }
+    /** Today's workout can be continued later. An extra workout, or one that is done, goes straight into the history. */
+    fun leave() {
+        clock?.cancel(); speaker.hush(); watcher = null; _body.value = null; val r = run; val saved = _ui.value.finished != null; _ui.value = LiveUi(); if (r == null) return
+        scope.launch { if (r.phase != Phase.DONE && !saved && r.sets.isNotEmpty() && (r.complete || !r.workout.assigned)) keep(r)
+            store.run(if (r.phase == Phase.DONE || r.complete || !r.workout.assigned || (r.sets.isEmpty() && r.active < 20)) null else r.copy(paused = true)) }
+    }
+    private suspend fun keep(r: Run): Session { val now = System.currentTimeMillis(); val s = r.session(null, emptySet(), now, "extra-$now"); store.finish(s); return s }
     fun background() { val r = run ?: return; if (!r.paused && r.phase !in setOf(Phase.READY, Phase.DONE)) pause(true); speaker.hush() }
     fun pause(p: Boolean) { val r = run ?: return; if (r.paused == p) return; speaker.hush(); _ui.update { it.copy(run = r.pause(p)) }; trainer.run(listOf(if (p) "pause" else "resume")); if (p) { say(coach.line(Say.PAUSED), Tone.INFO); scope.launch { store.run(r.pause(true)) } } else say(coach.line(Say.RESUMED), Tone.INFO) }
 
@@ -95,7 +103,7 @@ class Live(private val scope: CoroutineScope, private val store: Store, private 
             Phase.DONE -> { clock?.cancel(); trainer.run(listOf("highlight", emptyList<String>()), listOf("play", "celebrate", emptyMap<String, Any>()), listOf("view", "front"), listOf("progress", 1)); say(coach.line(Say.FINISH), Tone.GOOD) }
             Phase.READY -> Unit
         }
-        if (n.phase != Phase.DONE) scope.launch { store.run(n) }
+        if (n.phase != Phase.DONE) scope.launch { store.run(n); if (n.phase == Phase.COOL && o?.phase != Phase.COOL && n.workout.assigned && n.complete) keep(n) }
     }
     private fun play(id: String, hl: List<String>, speed: Double = 1.0) = trainer.run(listOf("speed", speed), listOf("play", id, mapOf("speed" to speed)), listOf("highlight", hl, "#35f2ff"))
     private fun say(text: String, tone: Tone, now: Boolean = true) { _ui.update { it.copy(message = text, tone = tone) }; speaker.say(text, now) }
@@ -140,5 +148,5 @@ class Live(private val scope: CoroutineScope, private val store: Store, private 
     fun endSet() { val r = run ?: return; val u = _ui.value; val i = r.item ?: return; if (r.phase != Phase.WORK) return; val n = if (i.ex.timed) u.hold else u.reps; if (n > 0) set(r.finishSet(n, if (u.byCamera) Source.CAMERA else Source.TIMER, u.quality, u.weightKg)) else set(r.skipExercise()) }
     fun swap(to: Item) { val r = run ?: return; val from = r.item?.id ?: return; set(r.swap(from, to), force = true) }
     fun finishNow() { val r = run ?: return; set(r.copy(phase = Phase.DONE, clock = 0)) }
-    suspend fun save(effort: Effort?, pain: Set<String>): Session? { val r = run ?: return null; if (r.sets.isEmpty()) { store.run(null); return null }; val s = r.session(effort, pain, System.currentTimeMillis(), "extra-${System.currentTimeMillis()}"); store.finish(s); store.run(null); _ui.update { it.copy(finished = s) }; return s }
+    suspend fun save(effort: Effort?, pain: Set<String>): Session? { val r = run ?: return null; if (r.sets.isEmpty()) { store.run(null); return null }; _ui.value.finished?.let { return it }; val s = keep(r); if (effort != null || pain.isNotEmpty()) store.rate(s.id) { it.copy(effort = effort, pain = pain) }; store.run(null); _ui.update { it.copy(finished = s) }; return s }
 }

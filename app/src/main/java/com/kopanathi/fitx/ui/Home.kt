@@ -81,7 +81,7 @@ private fun say(s: DayState) = when (s) { DayState.DONE -> "workout done"; DaySt
     val p = s.profile ?: return; val w = m.today(s) ?: return; val started = s.run?.takeIf { it.workout.date == m.day.toString() }?.sets?.isNotEmpty() == true; val o = m.options; var swap by remember { mutableStateOf<String?>(null) }
     Column(Modifier.fillMaxSize().background(Ink.Night).statusBarsPadding()) {
         Top(w.title, { m.back() }); Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
-            P("About ${w.minutes} minutes, ${w.sets} sets"); Gap(14)
+            P("About ${w.minutes} minutes, ${w.sets} sets"); if (m.doneToday(s) && w.assigned) { Gap(4); P("You already finished this today. Doing it again counts as extra work.", Ink.Lime) }; Gap(14)
             Glass(Modifier.fillMaxWidth(), line = Ink.Cyan.copy(alpha = .35f)) { H("Why this workout", MaterialTheme.typography.titleMedium, Ink.Cyan); Gap(6); w.why.forEach { P(it, Ink.Ice, modifier = Modifier.padding(vertical = 3.dp)) } }; Gap(18)
             if (!started) { H("Change today", MaterialTheme.typography.titleMedium); Gap(8); Flow {
                 Pick("I'm tired", o.energy == com.kopanathi.fitx.core.Energy.LOW, color = Ink.Cyan) { m.change { it.copy(energy = if (it.energy == com.kopanathi.fitx.core.Energy.LOW) com.kopanathi.fitx.core.Energy.NORMAL else com.kopanathi.fitx.core.Energy.LOW) } }

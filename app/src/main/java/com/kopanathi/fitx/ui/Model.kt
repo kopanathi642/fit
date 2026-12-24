@@ -41,24 +41,25 @@ class Model(app: Application) : AndroidViewModel(app) {
     private val fitx = app as FitxApp; val store = fitx.store; val cloud = fitx.cloud; val state = store.state; val trainer = TrainerWeb(app); val speaker = Speaker(app); val live = Live(viewModelScope, store, trainer, speaker)
     val stack = mutableStateListOf<Route>(); var tab by mutableStateOf(Tab.HOME); var day: LocalDate by mutableStateOf(LocalDate.now()); private set; var options by mutableStateOf(Today()); private set; var notice by mutableStateOf<String?>(null); var coachOpen by mutableStateOf(false); var library by mutableStateOf(LibraryFilter())
 
-    init { viewModelScope.launch { state.collectLatest { s -> if (!s.ready) return@collectLatest; live.setup(s.settings, s.profile?.name ?: ""); if (stack.isEmpty()) stack += if (s.profile == null) Route.Welcome else Route.Main; Reminders.plan(getApplication(), s.profile, s.settings) } } }
+    init { viewModelScope.launch { state.collectLatest { s -> if (!s.ready) return@collectLatest; live.setup(s.settings, s.profile?.name ?: ""); if (stack.isEmpty()) { store.tidy(day.toString()); stack += if (s.profile == null) Route.Welcome else Route.Main }; Reminders.plan(getApplication(), s.profile, s.settings) } } }
     override fun onCleared() { speaker.close() }
     fun go(r: Route) { if (stack.lastOrNull() != r) stack += r }
     fun back(): Boolean { if (stack.size > 1) { stack.removeAt(stack.lastIndex); return true }; return false }
     fun home(t: Tab = Tab.HOME) { stack.clear(); stack += Route.Main; tab = t }
-    fun refreshDay() { val d = LocalDate.now(); if (d != day) { day = d; options = Today() } }
+    fun refreshDay() { val d = LocalDate.now(); if (d != day) { day = d; options = Today() }; if (state.value.ready && live.ui.value.run == null) launch { store.tidy(day.toString()) } }
     fun launch(f: suspend () -> Unit) = viewModelScope.launch { try { f() } catch (e: CloudError) { if (!e.message.isNullOrBlank()) notice = e.message } }
 
     // ------------------------------------------------------------ today
     fun streak(s: State): Streak = Streaks.of(s.sessions, s.schedule, day, LocalTime.now().hour)
     fun score(s: State): Score = Ranks.score(s.sessions, s.schedule, day)
-    fun today(s: State): Workout? { val p = s.profile ?: return null; s.run?.let { if (it.workout.date == day.toString()) return it.workout }; return s.plans[day.toString()]?.takeIf { options == Today() || it.assigned == !options.extra } ?: Planner.workout(p, day, s.sessions, options) }
+    fun today(s: State): Workout? { val p = s.profile ?: return null; s.run?.let { if (it.workout.assigned && !options.extra && it.workout.date == day.toString()) return it.workout }; return s.plans[if (options.extra) "$day-extra" else "$day"] ?: Planner.workout(p, day, s.sessions, options) }
     fun doneToday(s: State) = s.sessions.any { it.id == day.toString() && it.complete }
     /** Changes today's workout. A workout that already started keeps its finished sets, so it cannot be rebuilt. */
-    fun change(f: (Today) -> Today) { val s = state.value; val p = s.profile ?: return; if (s.run?.sets?.isNotEmpty() == true && s.run.workout.date == day.toString()) { notice = "You already started this workout. Finish it, or swap single exercises."; return }; options = f(options); launch { store.run(null); store.plan(Planner.workout(p, day, s.sessions, options)) } }
+    fun change(f: (Today) -> Today) { val s = state.value; val p = s.profile ?: return; if (s.run?.sets?.isNotEmpty() == true && s.run.workout.assigned && s.run.workout.date == day.toString() && !doneToday(s)) { notice = "You already started this workout. Finish it, or swap single exercises."; return }; options = f(options); launch { store.run(null); store.plan(Planner.workout(p, day, s.sessions, options)) } }
     fun item(id: String): Item { val s = state.value; val p = s.profile ?: Profile(); val e = Catalog.need(id); val g = Planner.progress(e, p, s.sessions); return Item(id, g.sets, g.target, e.rest, g.weightKg, g.note) }
 
-    fun startToday(video: Boolean, jump: String? = null) { val s = state.value; val w = today(s) ?: return; val r = s.run?.takeIf { it.workout.date == day.toString() && it.workout.assigned == w.assigned }; if (r != null) live.resume(r, camera = !video, video = video, jump = jump) else { launch { store.plan(w) }; val half = s.sessions.firstOrNull { it.id == day.toString() && !it.complete && w.assigned && it.sets.isNotEmpty() }
+    /** Doing a finished workout again is welcome, but it counts as extra. */
+    fun startToday(video: Boolean, jump: String? = null) { val s = state.value; val w = today(s)?.let { if (it.assigned && doneToday(s)) it.copy(assigned = false) else it } ?: return; val r = s.run?.takeIf { it.workout.date == day.toString() && it.workout.assigned == w.assigned }; if (r != null) live.resume(r, camera = !video, video = video, jump = jump) else { if (w.assigned) launch { store.plan(w) }; val half = s.sessions.firstOrNull { it.id == day.toString() && !it.complete && w.assigned && it.sets.isNotEmpty() }
         if (half != null) live.resume(com.kopanathi.fitx.core.Run(w, sets = half.sets, active = half.activeSeconds), camera = !video, video = video, jump = jump) else if (jump != null) live.resume(com.kopanathi.fitx.core.Run(w), camera = !video, video = video, jump = jump) else live.begin(w, camera = !video, video = video, hour = LocalTime.now().hour) }; go(Route.LiveScreen(video)) }
     /** One exercise from the library. If it is part of today's workout, it counts there. */
     fun trainOne(id: String) { val s = state.value; val w = today(s); if (w != null && !doneToday(s) && w.main.any { it.id == id }) { startToday(video = false, jump = id); return }; val i = item(id); val x = Workout(day.toString(), i.ex.name, emptyList(), listOf(i), emptyList(), listOf("One exercise you picked yourself."), assigned = false); live.resume(com.kopanathi.fitx.core.Run(x), camera = true, video = false, jump = id); go(Route.LiveScreen(false)) }

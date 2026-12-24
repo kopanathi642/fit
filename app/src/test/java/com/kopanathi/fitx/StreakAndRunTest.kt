@@ -27,6 +27,13 @@ class StreakAndRunTest {
         r = r.next().next(); r = r.ticks(15).finishSet(10, Source.MANUAL); r = r.next().ticks(12).finishSet(10, Source.MANUAL); assertEquals(Phase.COOL, r.phase); assertTrue(r.complete); r = r.ticks(2); assertEquals(Phase.DONE, r.phase); val s = r.session(Effort.GOOD, emptySet(), 1L, "e"); assertTrue(s.complete); assertEquals("2026-12-28", s.id); assertEquals(16, s.cameraReps) }
     @Test fun aSetCannotBeSavedTwice() { val r = Run(w, phase = Phase.WORK, clock = 30).finishSet(8, Source.MANUAL); assertEquals(1, r.sets.size); assertEquals(1, r.finishSet(8, Source.MANUAL).sets.size); assertEquals(1, r.copy(phase = Phase.WORK, at = 0, set = 1).finishSet(8, Source.MANUAL).sets.size) }
     @Test fun watchingAVideoCompletesNothing() { val r = Run(w).begin(false).ticks(4000); assertEquals(0, r.sets.size); assertFalse(r.complete); assertEquals(Phase.WORK, r.phase) }
+    @Test fun continuingWithTheCameraAsksForThePictureFirst() {
+        val half = Run(w).begin(false).next().next().next().ticks(20).finishSet(8, Source.MANUAL); assertEquals(Phase.REST, half.phase)
+        val back = Run.of(Json.map(Json.write(half.toMap())))!!.resume(withCamera = true); assertEquals(Phase.CAMERA, back.phase); assertEquals("no time runs before the camera is ready", back, back.ticks(30))
+        val go = back.cameraReady(); assertEquals(Phase.DEMO, go.phase); assertEquals("squat", go.item!!.id); assertEquals(2, go.set); assertEquals(1, go.sets.size)
+        val other = half.resume(withCamera = true, to = "curl").cameraReady(); assertEquals("curl", other.item!!.id); assertEquals("curl", half.resume(withCamera = true, to = "curl").withoutCamera().item!!.id)
+        val video = half.resume(withCamera = false); assertEquals(Phase.REST, video.phase); assertFalse(video.camera); assertFalse(video.paused)
+    }
     @Test fun movingToTheCoachKeepsFinishedSets() { var r = Run(w).begin(false).next().next().next().ticks(20).finishSet(8, Source.MANUAL); val saved = Run.of(Json.map(Json.write(r.toMap())))!!; r = saved.jumpTo("curl"); assertEquals("curl", r.item!!.id); assertEquals(1, r.sets.size); r = r.copy(phase = Phase.WORK, clock = 20).finishSet(10, Source.CAMERA); r = r.copy(clock = 1).tick(); assertEquals("goes back to the unfinished squat set", "squat", r.item!!.id); assertEquals(2, r.set) }
     @Test fun pausingStopsTheClock() { val r = Run(w).begin(false).pause(true); assertEquals(r, r.ticks(50)) }
     @Test fun impossibleManualRepsAreRefused() { val e = Catalog.need("squat"); assertNotNull(Proof.manualProblem(e, 12, 2)); assertNotNull(Proof.manualProblem(e, 500, 900)); assertNotNull(Proof.manualProblem(e, 0, 90)); assertNull(Proof.manualProblem(e, 12, 30)) }
