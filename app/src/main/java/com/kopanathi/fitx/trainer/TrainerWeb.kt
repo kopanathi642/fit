@@ -51,7 +51,7 @@ class TrainerWeb(private val app: Context) {
     var onMuscle: (String) -> Unit = {}; private var owner: Any? = null
 
     inner class Bridge { @JavascriptInterface fun onEvent(json: String) { main.post { val m = runCatching { Json.map(json) }.getOrNull() ?: return@post
-        when (m.str("type")) { "ready" -> { loaded = true; _state.value = Trainer3D.READY; flush() }; "muscle" -> m.str("muscle")?.let(onMuscle); "error" -> { android.util.Log.w("FitX3D", m.str("message") ?: ""); if (m["fatal"] == true) _state.value = Trainer3D.FAILED } } } } }
+        when (m.str("type")) { "ready" -> { loaded = true; flush() }; "drawn" -> _state.value = Trainer3D.READY; "muscle" -> m.str("muscle")?.let(onMuscle); "error" -> { android.util.Log.w("FitX3D", m.str("message") ?: ""); if (m["fatal"] == true) _state.value = Trainer3D.FAILED } } } } }
 
     @SuppressLint("SetJavaScriptEnabled") private fun make(): WebView {
         val assets = WebViewAssetLoader.Builder().addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(app)).build()

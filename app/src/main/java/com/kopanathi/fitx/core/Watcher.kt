@@ -28,7 +28,8 @@ class Watcher(val exercise: String) {
     /** Null until something was really measured. */
     val quality: Int? get() = if (ho != null) (if (judged < 20) null else (100 - badFrames * 100.0 / judged).roundToInt().coerceIn(0, 100)) else scores.takeIf { it.isNotEmpty() }?.average()?.roundToInt()
 
-    private fun visible(b: Body, pts: IntArray): Boolean { if (need != Need.SIDE) return pts.all { b.ok(it) }; val mine = pts.filter { (it % 2 == 1) == b.left }; return mine.all { b.ok(it, .5f) } }
+    /** Seen from the side, the far arm and leg are hidden behind the body, so only the near side has to be clear. */
+    private fun visible(b: Body, pts: IntArray): Boolean { if (need == Need.FRONT || need == Need.ANY && b.facing > .5) return pts.all { b.ok(it, .5f) }; val mine = pts.filter { (it % 2 == 1) == b.left }; return mine.all { b.ok(it, .5f) } }
     private fun check(b: Body?): Setup {
         if (b == null || (listOf(Body.L_SHOULDER, Body.R_SHOULDER, Body.L_HIP, Body.R_HIP).count { b.ok(it, .5f) } < 2)) return Setup.NOBODY
         val pts = tr?.points ?: ho?.points ?: return Setup.NOBODY; val ys = b.p.filter { it.seen > .5f }.map { it.y }; val xs = b.p.filter { it.seen > .5f }.map { it.x }

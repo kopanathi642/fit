@@ -88,6 +88,22 @@ class WorkoutTest {
         assertEquals(1, saved.count { it.kind == "session" }); assertTrue(saved.any { it.kind == "profile" }); assertTrue(saved.any { it.kind == "schedule" }); open(); find(By.textStartsWith("Finished:"), 30_000); assertTrue(words().contains("1")); Unit
     }
 
+    /** Needs the Firebase emulator on the computer; see tools/ci/phone_tests.sh. */
+    @Test fun f_an_account_keeps_everything(): Unit = with(phone) {
+        val email = "kumar${System.currentTimeMillis()}@example.com"; val pass = "fit-secret-1"
+        open(); tap(tag("tab_PROFILE"), 30_000); tap(text("Save my progress")); type(tag("email"), email); type(tag("password"), pass); shot("sign_up"); tap(tag("submit"))
+        find(tag("tab_PROFILE"), 30_000); tap(tag("tab_PROFILE")); reach(text(email)); assertTrue("The backup finishes", has(text("Everything is backed up"), 30_000)); shot("backed_up"); val uid = app.cloud.account.value!!.id; assertEquals(uid, state.owner); assertEquals(1, state.sessions.size)
+        assertTrue(cloudDocs(uid).containsAll(listOf("profile_me", "look_me", "settings_me", "session_${LocalDate.now()}")))
+        tap(text("Sign out").also { reach(it) }); find(tag("start"), 20_000); assertEquals(null, state.profile); runBlocking { Db.open(app).docs().wipe(uid) }     // like a new phone
+        tap(text("I already have an account")); type(tag("email"), email); type(tag("password"), "wrong-password"); tap(tag("submit")); find(text("The email or password is not right.")); shot("wrong_password"); type(tag("password"), pass); tap(tag("submit"))
+        find(By.textStartsWith("Finished:"), 40_000); assertEquals("Kumar", state.profile?.name); assertEquals("neon", state.settings.gym); assertTrue("The streak came back", words().contains("1")); rest(3000); shot("restored")
+        tap(tag("tab_PROFILE")); tap(text("Privacy and data").also { reach(it) }); tap(text("Delete my account and data")); type(By.clazz("android.widget.EditText"), pass); shot("delete_account"); tap(text("Delete for good")); find(tag("start"), 40_000)
+        assertTrue("Nothing stays in the cloud", cloudDocs(uid).isEmpty()); assertTrue(runBlocking { Db.open(app).docs().all(uid) }.isEmpty()); assertEquals(null, app.cloud.account.value)
+    }
+    /** Reads the emulator's database with owner rights, past the app. */
+    private fun cloudDocs(uid: String): List<String> { val project = com.google.firebase.FirebaseApp.getInstance().options.projectId; val c = java.net.URL("http://10.0.2.2:8080/v1/projects/$project/databases/(default)/documents/users/$uid/docs?pageSize=300").openConnection() as java.net.HttpURLConnection
+        c.setRequestProperty("Authorization", "Bearer owner"); val t = c.inputStream.bufferedReader().readText(); return Regex("/docs/([^\"/]+)\"").findAll(t).map { it.groupValues[1] }.distinct().toList() }
+
     private fun sets() = state.run?.sets?.size ?: state.sessions.lastOrNull()?.sets?.size ?: 0
     private fun current(): Phase? = state.run?.phase
 }

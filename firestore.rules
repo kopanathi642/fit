@@ -1,0 +1,20 @@
+rules_version = '2';
+
+// Each person can only see and change their own data. Everything else is closed.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid}/docs/{name} {
+      function mine() { return request.auth != null && request.auth.uid == uid; }
+      function valid(d) {
+        return d.keys().hasOnly(['kind', 'id', 'json', 'updatedAt'])
+          && d.kind in ['profile', 'look', 'settings', 'session', 'weigh', 'schedule']
+          && d.id is string && d.id.size() <= 64
+          && d.json is string && d.json.size() <= 60000
+          && d.updatedAt is int
+          && name == d.kind + '_' + d.id;
+      }
+      allow read, delete: if mine();
+      allow create, update: if mine() && valid(request.resource.data);
+    }
+  }
+}

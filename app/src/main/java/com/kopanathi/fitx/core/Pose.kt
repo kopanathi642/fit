@@ -74,7 +74,7 @@ object Trackers {
     val reps: Map<String, Tracker> = mapOf(
         "squat" to squat(102.0), "goblet_squat" to squat(102.0), "sumo_squat" to squat(108.0, Need.FRONT),
         "reverse_lunge" to Tracker(Need.SIDE, LEGS + BODY, 160.0, 96.0, Cue.DEEPER, 900, rules = listOf(Rule(Cue.CHEST_UP, .4) { it.lean > 30 })) { b, _ -> minOf(b.kneeL, b.kneeR) },
-        "split_squat" to Tracker(Need.SIDE, LEGS + BODY, 134.0, 96.0, Cue.DEEPER, 900, rules = listOf(Rule(Cue.CHEST_UP, .4) { it.lean > 30 })) { b, _ -> minOf(b.kneeL, b.kneeR) },
+        "split_squat" to Tracker(Need.SIDE, LEGS + BODY, 124.0, 96.0, Cue.DEEPER, 900, rules = listOf(Rule(Cue.CHEST_UP, .4) { it.lean > 30 })) { b, _ -> minOf(b.kneeL, b.kneeR) },
         "side_lunge" to Tracker(Need.FRONT, LEGS + BODY, 166.0, 118.0, Cue.DEEPER, 900) { b, _ -> minOf(b.kneeL, b.kneeR) },
         "hip_hinge" to Tracker(Need.SIDE, LEGS + BODY, 166.0, 112.0, Cue.HIPS_BACK, 1000, rules = listOf(Rule(Cue.HIPS_BACK, .5) { it.knee < 122 })) { b, _ -> b.hip },
         "romanian_deadlift" to Tracker(Need.SIDE, LEGS + BODY, 166.0, 114.0, Cue.HIPS_BACK, 1000, rules = listOf(Rule(Cue.HIPS_BACK, .5) { it.knee < 120 })) { b, _ -> b.hip },

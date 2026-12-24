@@ -18,5 +18,6 @@ window.FitX = { run(list) { if (!S || !S.data) { queue.push(...list); return; } 
 try {
   S = window.S = new Stage(document.getElementById('c'), send); await S.init(''); if (!window.FITX_TEST) S.start();
   window.FitX.run(queue.splice(0)); send({ type: 'ready' }); window.READY = true;
+  const drawn = () => S.main && S.r.info.render.triangles > 5000 ? send({ type: 'drawn' }) : requestAnimationFrame(drawn); requestAnimationFrame(drawn);
 } catch (e) { send({ type: 'error', fatal: true, message: String(e && e.message || e) }); }
 </script></body></html>

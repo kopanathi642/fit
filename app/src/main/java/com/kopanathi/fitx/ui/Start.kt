@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
@@ -60,7 +61,7 @@ import kotlin.math.roundToInt
 private val fade = Brush.verticalGradient(0f to Color.Transparent, .55f to Color(0xB3060A14), 1f to Ink.Night)
 
 @Composable fun Welcome(m: Model) = Box(Modifier.fillMaxSize().background(Ink.Night)) {
-    TrainerView(m.trainer, Modifier.fillMaxSize()) { run(listOf("gym", "lab", emptyMap<String, Any>()), listOf("mode", "coach"), listOf("trainer", "arjun"), listOf("highlight", emptyList<String>()), listOf("play", "goblet_squat", mapOf("speed" to .8)), listOf("view", "front"), listOf("progress", .72)) }
+    TrainerView(m.trainer, Modifier.fillMaxWidth().fillMaxHeight(.66f)) { run(listOf("gym", "lab", emptyMap<String, Any>()), listOf("mode", "coach"), listOf("trainer", "arjun"), listOf("highlight", emptyList<String>()), listOf("play", "goblet_squat", mapOf("speed" to .8)), listOf("view", "front"), listOf("progress", .72)) }
     Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(fade).navigationBarsPadding().padding(20.dp).padding(top = 90.dp)) {
         H("Train with a coach that watches, counts and corrects.", MaterialTheme.typography.displaySmall); Gap(10)
         P("FitX builds a new workout for your body every training day. Your camera checks each rep, and your streak only grows when the work is done."); Gap(20)

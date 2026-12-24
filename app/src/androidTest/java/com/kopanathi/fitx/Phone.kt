@@ -31,8 +31,7 @@ class Phone {
     fun tap(what: BySelector, ms: Long = 15_000) { repeat(3) { try { find(what, ms).click(); return } catch (_: StaleObjectException) { Thread.sleep(300) } }; throw AssertionError("Could not tap $what") }
     /** Scrolls the page until something shows up, then taps it. */
     fun reach(what: BySelector): UiObject2 { if (has(what, 1500)) return find(what); repeat(14) { val list = device.findObjects(By.scrollable(true)).maxByOrNull { it.visibleBounds.height() } ?: return find(what); list.setGestureMargin(120); list.scroll(Direction.DOWN, .55f); if (has(what, 700)) return find(what) }; return find(what, 1000) }
-    fun type(what: BySelector, text: String) { val f = find(what).let { if (it.className == "android.widget.EditText") it else it.findObject(By.clazz("android.widget.EditText")) ?: it }; f.click(); f.text = text; Thread.sleep(500); closeKeyboard() }
-    fun closeKeyboard() { if (device.executeShellCommand("dumpsys input_method").contains("mInputShown=true")) { device.pressBack(); Thread.sleep(500) } }
+    fun type(what: BySelector, text: String) { val f = find(what).let { if (it.className == "android.widget.EditText") it else it.findObject(By.clazz("android.widget.EditText")) ?: it }; f.click(); f.text = text; Thread.sleep(500) }
     fun words(): List<String> = runCatching { device.findObjects(By.pkg(app.packageName).text(java.util.regex.Pattern.compile("(?s).+"))).mapNotNull { runCatching { it.text }.getOrNull() } }.getOrDefault(emptyList())
     fun rest(ms: Long) = Thread.sleep(ms)
 

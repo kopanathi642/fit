@@ -51,7 +51,13 @@ jobs:
       - name: Build the app and its phone tests
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon --stacktrace :app:assembleDebug :app:assembleDebugAndroidTest
+          ./gradlew --no-daemon --stacktrace :app:assembleDebug :app:assembleDebugAndroidTest -Pfitx.firebaseEmulator=true
+      - name: Start a test copy of Firebase and check the database rules
+        run: |
+          export JAVA_HOME=$JAVA_HOME_21_X64 PATH=$JAVA_HOME_21_X64/bin:$PATH; P=$(python3 -c "import json;print(json.load(open('app/google-services.json'))['project_info']['project_id'])")
+          npx --yes firebase-tools@14 emulators:start --only auth,firestore --project "$P" > /tmp/firebase.log 2>&1 &
+          for i in $(seq 1 60); do curl -s -o /dev/null http://127.0.0.1:8080 && curl -s -o /dev/null http://127.0.0.1:9099 && break; sleep 2; done; tail -5 /tmp/firebase.log
+          node tools/ci/rules_test.mjs "$P"
       - name: Use the app
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -63,7 +69,7 @@ jobs:
           ram-size: 4096M
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front emulated
-          script: bash tools/ci/phone_tests.sh WorkoutTest#a_new_person_gets_a_plan WorkoutTest#b_the_workout_must_really_be_done WorkoutTest#c_every_screen_opens WorkoutTest#d_the_camera_never_invents_reps WorkoutTest#e_everything_is_still_there_after_a_restart
+          script: bash tools/ci/phone_tests.sh WorkoutTest#a_new_person_gets_a_plan WorkoutTest#b_the_workout_must_really_be_done WorkoutTest#c_every_screen_opens WorkoutTest#d_the_camera_never_invents_reps WorkoutTest#e_everything_is_still_there_after_a_restart WorkoutTest#f_an_account_keeps_everything
       - name: Pictures from the phone
         if: always()
         run: pip install --quiet pillow && python3 tools/ci/pictures.py phone-results/files/shots
