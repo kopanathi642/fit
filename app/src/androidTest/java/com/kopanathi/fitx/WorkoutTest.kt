@@ -23,7 +23,7 @@ class WorkoutTest {
     private val phone = Phone()
     private val state get() = phone.app.store.state.value
 
-    @Test fun a_new_person_gets_a_plan() = with(phone) {
+    @Test fun a_new_person_gets_a_plan(): Unit = with(phone) {
         runBlocking { app.loaded(); app.store.wipe(app.store.state.value.owner) }
         open(); find(tag("start"), 40_000); rest(9000); shot("welcome")
         tap(tag("start")); type(tag("name"), "Kumar"); shot("about_you"); tap(tag("next"))
@@ -39,7 +39,7 @@ class WorkoutTest {
         assertEquals("0", words().first { it == "0" })
     }
 
-    @Test fun b_the_workout_must_really_be_done() = with(phone) {
+    @Test fun b_the_workout_must_really_be_done(): Unit = with(phone) {
         open(); tap(tag("startWorkout"), 30_000)
         // the app asks before it uses the camera, and works without it
         find(tag("noCamera")); rest(2500); shot("camera_question"); tap(tag("noCamera"))
@@ -64,7 +64,7 @@ class WorkoutTest {
         assertTrue("The streak shows 1", words().contains("1"))
     }
 
-    @Test fun c_every_screen_opens() = with(phone) {
+    @Test fun c_every_screen_opens(): Unit = with(phone) {
         open(); find(tag("tab_TRAIN"), 30_000); tap(tag("tab_TRAIN")); find(text("Exercise library")); rest(800); shot("training"); assertTrue(has(text("Live AI trainer"))); assertTrue(has(text("Video training")))
         type(By.clazz("android.widget.EditText"), "squat"); rest(800); shot("search"); reach(tag("exercise_squat")); tap(tag("exercise_squat")); find(text("Train with AI Coach")); rest(5000); shot("exercise"); device.pressBack()
         tap(text("Muscle map")); rest(5000); tap(text("Chest").let { if (has(it, 1500)) it else By.textContains("chest") }); rest(2500); shot("muscle_map"); device.pressBack()
@@ -74,7 +74,7 @@ class WorkoutTest {
         tap(By.text("Privacy and data").also { reach(it) }); rest(600); shot("privacy"); device.pressBack(); tap(tag("tab_HOME")); find(By.textStartsWith("Finished:")); rest(4000); shot("home_neon"); tap(By.desc("Ask the AI coach")); find(text("Why this workout?")); tap(text("How am I doing?")); rest(700); shot("coach"); device.pressBack()
     }
 
-    @Test fun d_the_camera_never_invents_reps() = with(phone) {
+    @Test fun d_the_camera_never_invents_reps(): Unit = with(phone) {
         open(); tap(tag("tab_TRAIN"), 30_000); type(By.clazz("android.widget.EditText"), "squat"); reach(tag("exercise_squat")); tap(tag("exercise_squat")); tap(text("Train with AI Coach"))
         if (has(tag("allowCamera"), 6000)) { tap(tag("allowCamera")); tap(By.res(java.util.regex.Pattern.compile(".*permission_allow_foreground_only_button|.*permission_allow_button")), 8000) }
         rest(12_000); shot("camera_live"); assertTrue("The camera shows its status", has(By.textContains("Looking for you")) || has(By.textContains("Adjust position")))
@@ -83,7 +83,7 @@ class WorkoutTest {
         device.pressBack(); tap(text("Save and leave")); find(tag("tab_HOME")); rest(1500); assertEquals("No entry without work", 1, state.sessions.size)
     }
 
-    @Test fun e_everything_is_still_there_after_a_restart() = with(phone) {
+    @Test fun e_everything_is_still_there_after_a_restart(): Unit = with(phone) {
         val saved = runBlocking { val docs = Db.open(app).docs(); docs.all("local") }
         assertEquals(1, saved.count { it.kind == "session" }); assertTrue(saved.any { it.kind == "profile" }); assertTrue(saved.any { it.kind == "schedule" }); open(); find(By.textStartsWith("Finished:"), 30_000); assertTrue(words().contains("1")); Unit
     }
