@@ -13,3 +13,4 @@ build
 .externalNativeBuild
 .cxx
 node_modules
+__pycache__/

@@ -12,7 +12,10 @@ def screen():
         if i >= 0 and j > i: return list(ET.fromstring(t[i:j + 12]).iter('node'))
         time.sleep(1)
     return []
-def alive(): assert adb('shell', 'pidof', PKG).strip(), 'The app has stopped.\n' + '\n'.join(l for l in adb('logcat', '-d').split('\n') if 'AndroidRuntime' in l or 'Fatal' in l)[-4000:]
+def alive():
+    if adb('shell', 'pidof', PKG).strip(): return
+    signs = ('ANR in', 'Reason:', 'Killing', 'has died', 'lmkd', 'lowmemorykiller', 'Fatal signal', 'FATAL', 'backtrace', 'E AndroidRuntime', 'E chromium', 'F DEBUG', 'aw_browser')
+    shot('stopped'); raise SystemExit('The app has stopped.\n' + '\n'.join([l for l in adb('logcat', '-d').split('\n') if any(x in l for x in signs)][-70:]))
 def find(tag=None, text=None, wait=40):
     end = time.time() + wait
     while time.time() < end:
