@@ -1,5 +1,6 @@
 package com.kopanathi.fitx.live
 
+import android.os.SystemClock
 import com.kopanathi.fitx.core.Body
 import com.kopanathi.fitx.core.Coach
 import com.kopanathi.fitx.core.Cue
@@ -140,12 +141,16 @@ class Live(
         set(r.withoutCamera(), force = true)
     }
 
+    /** Follows the real time, so a slow phone does not make a plank or a rest longer. */
     private fun tick() {
         clock?.cancel()
         clock = scope.launch {
+            var next = SystemClock.elapsedRealtime() + 1000
             while (isActive) {
-                delay(1000)
+                delay((next - SystemClock.elapsedRealtime()).coerceAtLeast(0))
                 onSecond()
+                next += 1000
+                if (SystemClock.elapsedRealtime() - next > 4000) next = SystemClock.elapsedRealtime() + 1000
             }
         }
     }

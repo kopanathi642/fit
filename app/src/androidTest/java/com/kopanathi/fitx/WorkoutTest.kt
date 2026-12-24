@@ -117,12 +117,15 @@ class WorkoutTest {
                     tap(tag("enterReps"))
                     if (before == 0) shot("enter_reps")
                     tap(tag("saveSet"))
-                    rest(800)
-                    assertEquals(
-                        "One set is saved once",
-                        before + 1,
-                        maxOf(sets(), before + if (has(tag("finished"))) 1 else 0)
-                    )
+                    val patience = System.currentTimeMillis() + 25_000
+                    while (sets() == before && System.currentTimeMillis() < patience) {
+                        rest(500)
+                        if (sets() == before && has(By.textStartsWith("That was very quick"))) {
+                            rest(3000)
+                            tap(tag("saveSet"))
+                        }
+                    }
+                    assertEquals("One set is saved once", before + 1, sets())
                 } else rest(1000)
                 else -> rest(500)
             }
