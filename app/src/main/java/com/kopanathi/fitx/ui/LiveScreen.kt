@@ -355,7 +355,8 @@ private val bones =
         26 to 28, 27 to 31, 28 to 32
     )
 
-@Composable private fun Skeleton(b: Body?, mirror: Boolean, on: Boolean) = Canvas(Modifier.fillMaxSize()) {
+/** Draws the joints that the camera found, on top of the camera picture. */
+@Composable internal fun Skeleton(b: Body?, mirror: Boolean, on: Boolean) = Canvas(Modifier.fillMaxSize()) {
     val p = b ?: return@Canvas
     val k = max(size.width / p.aspect, size.height)
     val w = k * p.aspect

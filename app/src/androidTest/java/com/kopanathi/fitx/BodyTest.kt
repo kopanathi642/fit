@@ -2,6 +2,13 @@ package com.kopanathi.fitx
 
 import android.graphics.Bitmap
 import android.media.MediaMetadataRetriever
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -18,6 +25,7 @@ import com.kopanathi.fitx.core.Watcher
 import com.kopanathi.fitx.core.Workout
 import com.kopanathi.fitx.ui.Model
 import com.kopanathi.fitx.ui.Route
+import com.kopanathi.fitx.ui.Skeleton
 import java.time.LocalDate
 import java.util.Optional
 import java.util.concurrent.LinkedBlockingQueue
@@ -159,6 +167,28 @@ class BodyTest {
             assertTrue("form ${s.quality}", (s.quality ?: 0) >= 70)
             phone.tap(phone.tag("done"))
             phone.find(By.textStartsWith("Finished:"), 15_000)
+        }
+    }
+
+    @Test fun c_the_drawn_joints_sit_on_the_body() {
+        var squat: Bitmap? = null
+        film("squat_side") { b, ms -> if (ms == 5200L) squat = b }
+        val finder = PoseFinder(phone.app, RunningMode.IMAGE)
+        assertTrue(finder.open(gpu = false))
+        val body = finder.still(squat!!)
+        finder.close()
+        assertTrue("The tracker finds the person", body != null)
+        ActivityScenario.launch(MainActivity::class.java).use { scene ->
+            scene.onActivity { a ->
+                a.setContent {
+                    Box(Modifier.fillMaxSize()) {
+                        Image(squat!!.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                        Skeleton(body, mirror = false, on = true)
+                    }
+                }
+            }
+            phone.rest(2500)
+            phone.shot("skeleton")
         }
     }
 }

@@ -30,7 +30,7 @@ for _ in range(8): tap(tag='next')
 find(tag='startWorkout'); time.sleep(6); shot('release_home'); tap(tag='startWorkout'); tap(tag='noCamera'); time.sleep(6); shot('release_warmup'); alive()
 for _ in range(3): tap(tag='skip')
 find(text='set'); time.sleep(3); shot('release_demo'); find(tag='bigNumber'); alive()
-adb('shell', 'pm', 'grant', PKG, 'android.permission.CAMERA'); tap(text='More options'); tap(text='Train with AI Coach'); find(text='Looking for you', wait=60); time.sleep(10); shot('release_camera'); alive()
+adb('shell', 'pm', 'grant', PKG, 'android.permission.CAMERA'); tap(text='More options'); tap(text='Train with AI Coach'); tap(tag='allowCamera'); find(text='Looking for you', wait=60); time.sleep(10); shot('release_camera'); alive()
 for k in range(5):
     adb('shell', 'am', 'force-stop', PKG); time.sleep(2); t = adb('shell', 'am', 'start', '-W', '-n', f'{PKG}/com.kopanathi.fitx.MainActivity'); print('cold start', k + 1, re.findall(r'TotalTime: (\d+)', t), 'ms'); find(tag='tab_HOME', wait=60); time.sleep(6); alive()
 shot('release_restarted')
