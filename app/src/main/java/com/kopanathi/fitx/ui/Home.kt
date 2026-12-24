@@ -144,7 +144,7 @@ import java.util.Locale
                         m.go(Route.TodayPlan)
                     }
                     run != null -> Go(
-                        "Continue, ${run.done} of ${run.total} sets done",
+                        if (run.done == 0) "Continue my workout" else "Continue, ${run.done} of ${run.total} sets done",
                         Modifier.weight(1f).testTag("startWorkout"),
                         Icons.Play
                     ) {
